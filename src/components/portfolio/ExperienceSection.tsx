@@ -1,6 +1,6 @@
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useInView } from "framer-motion";
-import { useRef } from "react";
+import { useRef, useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -43,6 +43,19 @@ const StackingExperienceCard = ({
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const isLastCard = index === total - 1;
+
+  // Sticky-stacking only makes sense on larger screens where cards fit in the
+  // scroll window; on mobile, cards are taller than 50vh and would overlap.
+  const [isDesktop, setIsDesktop] = useState(
+    typeof window !== "undefined" ? window.matchMedia("(min-width: 768px)").matches : true
+  );
+  useEffect(() => {
+    const mq = window.matchMedia("(min-width: 768px)");
+    const update = () => setIsDesktop(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
 
   const { scrollYProgress } = useScroll({
     target: containerRef,
@@ -89,21 +102,25 @@ const StackingExperienceCard = ({
   return (
     <div
       ref={containerRef}
-      style={{ height: isLastCard ? "auto" : "50vh" }}
-      className="relative"
+      style={{ height: isDesktop && !isLastCard ? "50vh" : "auto" }}
+      className={isDesktop ? "relative" : "relative mb-8"}
     >
       <motion.div
-        style={{
-          position: "sticky",
-          top: `${stickyTop}px`,
-          scale,
-          opacity: cardOpacity,
-          rotateX,
-          y: translateY,
-          transformOrigin: "top center",
-          zIndex: index + 1,
-          perspective: 1200,
-        }}
+        style={
+          isDesktop
+            ? {
+                position: "sticky",
+                top: `${stickyTop}px`,
+                scale,
+                opacity: cardOpacity,
+                rotateX,
+                y: translateY,
+                transformOrigin: "top center",
+                zIndex: index + 1,
+                perspective: 1200,
+              }
+            : { position: "relative" }
+        }
         className="will-change-transform"
       >
         {/* ── Step indicator row ── */}
