@@ -1,4 +1,15 @@
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@300;400;500;600;700&display=swap");
+/* General Sans (Indian Type Foundry, via Fontshare). Geometric sans with more
+   personality than Inter or Plex — open apertures, a single-storey g, and tight
+   spacing that holds up at display weight.
+
+   Only 400/500/600/700 are requested: those are the four the site actually uses
+   (body plus font-medium / font-semibold / font-bold). ~88 KB for all four.
+
+   No monospace is loaded. Nothing in the app renders in one — no <code>, <pre>,
+   or font-mono anywhere in the components — so importing a mono family was
+   downloading a font to style nothing. The code/pre rule below falls back to the
+   system mono stack if that ever changes. */
+@import url("https://api.fontshare.com/v2/css?f%5B%5D=general-sans@400,500,600,700&display=swap");
 
 @tailwind base;
 @tailwind components;
@@ -8,83 +19,89 @@
 
 @layer base {
   :root {
-    /* Minimalist White & Sky Blue Theme */
-    --background: 210 20% 98%;
-    --background-secondary: 210 20% 96%;
-    --background-tertiary: 210 20% 94%;
+    /* ── LIGHT THEME — amber on warm-neutral ──
+       Amber is the hard direction in light mode: #F59E0B on white is only 2.14:1,
+       nowhere near the 4.5:1 text minimum. So light mode uses a deepened amber
+       (#B45309, 5.02:1 on white) and carries white text on filled buttons.
+       The ground is also pulled down to 94% lightness — against a 98% ground,
+       white cards separated by just 1.04:1 and the whole page read as flat. */
+    --background: 220 16% 94%;
+    --background-secondary: 220 16% 91%;
+    --background-tertiary: 220 16% 88%;
     --foreground: 215 25% 20%;
 
     --card: 0 0% 100%;
     --card-foreground: 215 25% 20%;
-    --card-glow: 199 89% 48%;
+    --card-glow: 26 90% 37%;
 
     --popover: 0 0% 100%;
     --popover-foreground: 215 25% 20%;
 
-    --primary: 199 89% 48%;
+    --primary: 26 90% 37%;
     --primary-foreground: 0 0% 100%;
-    --primary-glow: 199 89% 55%;
+    --primary-glow: 32 95% 44%;
 
-    --secondary: 210 20% 96%;
+    --secondary: 220 16% 91%;
     --secondary-foreground: 215 25% 20%;
 
-    --muted: 210 20% 94%;
-    --muted-foreground: 215 15% 50%;
+    --muted: 220 16% 90%;
+    --muted-foreground: 215 15% 42%;
 
-    --accent: 204 94% 60%;
+    --accent: 32 95% 44%;
     --accent-foreground: 0 0% 100%;
-    --accent-glow: 204 94% 70%;
+    --accent-glow: 38 92% 50%;
 
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 214 20% 88%;
-    --input: 214 20% 92%;
-    --ring: 199 89% 48%;
+    --border: 220 16% 82%;
+    --input: 220 16% 86%;
+    --ring: 26 90% 37%;
 
     --radius: 0.5rem;
 
-    /* Minimalist Gradients */
+    /* Gradients — amber into gold. Monochrome by design: a two-hue gradient
+       would reintroduce the sky blue this palette is replacing. */
     --gradient-hero: linear-gradient(
       135deg,
       #ffffff 0%,
-      #f0f9ff 50%,
-      #e0f2fe 100%
+      #fdf6e9 50%,
+      #fbeccb 100%
     );
     --gradient-primary: linear-gradient(
       135deg,
-      #0ea5e9 0%,
-      #06b6d4 50%,
-      #38bdf8 100%
+      #b45309 0%,
+      #d97706 50%,
+      #f59e0b 100%
     );
     --gradient-accent: linear-gradient(
       135deg,
-      #38bdf8 0%,
-      #0ea5e9 50%,
-      #06b6d4 100%
+      #d97706 0%,
+      #b45309 50%,
+      #92400e 100%
     );
     --gradient-glow: linear-gradient(
       135deg,
-      #7dd3fc 0%,
-      #38bdf8 50%,
-      #0ea5e9 100%
+      #fbbf24 0%,
+      #f59e0b 50%,
+      #d97706 100%
     );
     --gradient-neon: linear-gradient(
       135deg,
-      #0ea5e9 0%,
-      #38bdf8 100%
+      #b45309 0%,
+      #f59e0b 100%
     );
     --gradient-mesh: linear-gradient(
       135deg,
-      rgba(56, 189, 248, 0.1) 0%,
-      rgba(14, 165, 233, 0.1) 50%,
-      rgba(6, 182, 212, 0.1) 100%
+      rgba(245, 158, 11, 0.1) 0%,
+      rgba(217, 119, 6, 0.1) 50%,
+      rgba(180, 83, 9, 0.1) 100%
     );
 
     /* Minimal Effects */
     --glass-bg: rgba(255, 255, 255, 0.9);
     --glass-bg-light: rgba(255, 255, 255, 0.95);
-    --glass-border: rgba(14, 165, 233, 0.15);
+    --glass-border: rgba(180, 83, 9, 0.15);
     --glass-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
     --glass-shadow-lg: 0 4px 12px rgba(0, 0, 0, 0.08);
 
@@ -98,44 +115,54 @@
     --transition-spring: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
   }
 
-  /* Dark Theme */
+  /* ── DARK THEME (the default) — amber on navy ──
+     Two things changed here beyond the hue:
+
+     1. Surface separation. `card` went 11% -> 16% and `border` 20% -> 32%. At the
+        old values a card sat 1.08:1 against the ground and its border 1.45:1 —
+        the panels were effectively invisible and the page read as flat no matter
+        what the accent was. Now 1.24:1 and 2.26:1.
+
+     2. `primary-foreground` is dark, not white. White on #F59E0B is 2.14:1 and
+        illegible; the near-black ground colour on amber is 8.87:1. Any filled
+        amber control must carry dark ink. */
   .dark {
     --background: 222 30% 7%;
-    --background-secondary: 222 26% 10%;
-    --background-tertiary: 222 22% 13%;
+    --background-secondary: 222 26% 11%;
+    --background-tertiary: 222 24% 14%;
     --foreground: 210 20% 92%;
 
-    --card: 222 26% 11%;
+    --card: 220 26% 16%;
     --card-foreground: 210 20% 92%;
-    --card-glow: 199 89% 55%;
+    --card-glow: 38 92% 50%;
 
-    --popover: 222 26% 11%;
+    --popover: 220 26% 16%;
     --popover-foreground: 210 20% 92%;
 
-    --primary: 199 89% 52%;
-    --primary-foreground: 0 0% 100%;
-    --primary-glow: 199 89% 60%;
+    --primary: 38 92% 50%;
+    --primary-foreground: 222 30% 7%;
+    --primary-glow: 43 96% 56%;
 
-    --secondary: 217 20% 18%;
+    --secondary: 220 22% 24%;
     --secondary-foreground: 210 20% 92%;
 
-    --muted: 217 20% 18%;
-    --muted-foreground: 215 16% 62%;
+    --muted: 220 22% 22%;
+    --muted-foreground: 215 16% 70%;
 
-    --accent: 204 94% 62%;
-    --accent-foreground: 0 0% 100%;
-    --accent-glow: 204 94% 72%;
+    --accent: 43 96% 56%;
+    --accent-foreground: 222 30% 7%;
+    --accent-glow: 48 96% 65%;
 
     --destructive: 0 72% 55%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 217 20% 20%;
-    --input: 217 20% 20%;
-    --ring: 199 89% 52%;
+    --border: 216 20% 32%;
+    --input: 216 20% 32%;
+    --ring: 38 92% 50%;
 
-    --glass-bg: rgba(17, 24, 39, 0.7);
-    --glass-bg-light: rgba(17, 24, 39, 0.6);
-    --glass-border: rgba(56, 189, 248, 0.18);
+    --glass-bg: rgba(23, 29, 42, 0.7);
+    --glass-bg-light: rgba(23, 29, 42, 0.6);
+    --glass-border: rgba(245, 158, 11, 0.18);
     --glass-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
     --glass-shadow-lg: 0 4px 12px rgba(0, 0, 0, 0.5);
 
@@ -151,7 +178,6 @@
 
   html {
     scroll-behavior: smooth;
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
 
   body {
@@ -159,27 +185,37 @@
     background: hsl(var(--background));
     position: relative;
     overflow-x: hidden;
-    font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
-      sans-serif;
+    font-family: "General Sans", -apple-system, BlinkMacSystemFont, "Segoe UI",
+      Roboto, sans-serif;
     font-weight: 400;
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
-  /* Minimal Background Accent */
+  /* Ambient ground.
+     Was two blurred radial gradients — the same soft-orb device that made the
+     page look generated. Replaced with a fine engineering grid: structural rather
+     than atmospheric, and it reinforces the architecture-diagram idea instead of
+     competing with it. */
   body::before {
     content: "";
     position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
+    inset: 0;
     z-index: -1;
-    background:
-      radial-gradient(circle at 20% 10%, rgba(56, 189, 248, 0.08), transparent 40%),
-      radial-gradient(circle at 80% 80%, rgba(14, 165, 233, 0.06), transparent 40%),
-      hsl(var(--background));
+    background-color: hsl(var(--background));
+    background-image:
+      linear-gradient(
+        to right,
+        hsl(var(--border) / 0.32) 1px,
+        transparent 1px
+      ),
+      linear-gradient(
+        to bottom,
+        hsl(var(--border) / 0.32) 1px,
+        transparent 1px
+      );
+    background-size: 64px 64px;
     pointer-events: none;
   }
 
@@ -190,15 +226,20 @@
   h4,
   h5,
   h6 {
-    font-family: "Inter", sans-serif;
+    font-family: "General Sans", sans-serif;
     font-weight: 700;
     line-height: 1.2;
-    letter-spacing: -0.02em;
+    /* General Sans is already tightly spaced by default, so it takes less
+       negative tracking than Inter (-0.02em) or Plex (-0.015em) before the
+       letters start colliding at display sizes. */
+    letter-spacing: -0.01em;
   }
 
+  /* No mono webfont is loaded — see the note at the top of this file. System
+     stack only, so it costs nothing unless something starts using it. */
   code,
   pre {
-    font-family: "JetBrains Mono", "Fira Code", "Monaco", "Cascadia Code",
+    font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas,
       monospace;
   }
 
@@ -262,7 +303,7 @@
     bottom: 0;
     background: linear-gradient(
       135deg,
-      rgba(56, 189, 248, 0.03) 0%,
+      rgba(251, 191, 36, 0.03) 0%,
       transparent 100%
     );
     border-radius: 12px;
@@ -277,7 +318,7 @@
   .ai-card:hover {
     transform: translateY(-4px);
     border-color: hsl(var(--primary) / 0.3);
-    box-shadow: 0 8px 24px rgba(14, 165, 233, 0.12),
+    box-shadow: 0 8px 24px rgba(245, 158, 11, 0.12),
       0 4px 8px rgba(0, 0, 0, 0.04);
   }
 
@@ -296,7 +337,7 @@
   .navbar-pill:hover {
     background: hsl(var(--card));
     border-color: hsl(var(--primary) / 0.3);
-    box-shadow: 0 4px 16px rgba(14, 165, 233, 0.12);
+    box-shadow: 0 4px 16px rgba(245, 158, 11, 0.12);
   }
 
   /* Minimalist Skill Cards */
@@ -317,7 +358,7 @@
   .skill-card:hover {
     transform: translateY(-6px);
     border-color: hsl(var(--primary) / 0.3);
-    box-shadow: 0 8px 20px rgba(14, 165, 233, 0.1),
+    box-shadow: 0 8px 20px rgba(245, 158, 11, 0.1),
       0 4px 8px rgba(0, 0, 0, 0.04);
   }
 
@@ -330,7 +371,7 @@
     bottom: 0;
     background: linear-gradient(
       135deg,
-      rgba(56, 189, 248, 0.04) 0%,
+      rgba(251, 191, 36, 0.04) 0%,
       transparent 100%
     );
     border-radius: 12px;
@@ -365,7 +406,7 @@
     background: linear-gradient(
       90deg,
       transparent,
-      rgba(56, 189, 248, 0.08),
+      rgba(251, 191, 36, 0.08),
       transparent
     );
     transition: left 0.6s ease;
@@ -378,7 +419,7 @@
   .project-card:hover {
     transform: translateY(-4px);
     border-color: hsl(var(--primary) / 0.3);
-    box-shadow: 0 8px 24px rgba(14, 165, 233, 0.12),
+    box-shadow: 0 8px 24px rgba(245, 158, 11, 0.12),
       0 4px 8px rgba(0, 0, 0, 0.04);
   }
 
@@ -397,7 +438,7 @@
   .experience-card:hover {
     transform: translateY(-4px);
     border-color: hsl(var(--primary) / 0.3);
-    box-shadow: 0 8px 24px rgba(14, 165, 233, 0.12),
+    box-shadow: 0 8px 24px rgba(245, 158, 11, 0.12),
       0 4px 8px rgba(0, 0, 0, 0.04);
   }
 
@@ -412,7 +453,7 @@
     color: white;
     overflow: hidden;
     transition: all 0.3s ease;
-    box-shadow: 0 2px 8px rgba(14, 165, 233, 0.2);
+    box-shadow: 0 2px 8px rgba(245, 158, 11, 0.2);
   }
 
   .btn-3d::before {
@@ -438,32 +479,15 @@
   .btn-3d:hover {
     transform: translateY(-2px);
     background: hsl(var(--primary) / 0.9);
-    box-shadow: 0 4px 16px rgba(14, 165, 233, 0.3);
+    box-shadow: 0 4px 16px rgba(245, 158, 11, 0.3);
   }
 
   .btn-3d:active {
     transform: translateY(0);
-    box-shadow: 0 1px 4px rgba(14, 165, 233, 0.2);
+    box-shadow: 0 1px 4px rgba(245, 158, 11, 0.2);
   }
 
-  /* Premium Glowing Text */
-  .glow-text {
-    background: var(--gradient-glow);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-    filter: drop-shadow(0 0 20px hsl(var(--primary) / 0.5));
-    animation: textGlow 3s ease-in-out infinite alternate;
-  }
-
-  @keyframes textGlow {
-    0% {
-      filter: drop-shadow(0 0 20px hsl(var(--primary) / 0.5));
-    }
-    100% {
-      filter: drop-shadow(0 0 40px hsl(var(--primary) / 0.8));
-    }
-  }
+  
 
   /* Minimal Background */
   .ai-bg {
@@ -492,21 +516,7 @@
     }
   }
 
-  /* Premium Pulse Glow */
-  .pulse-glow {
-    animation: pulseGlow 2s ease-in-out infinite alternate;
-  }
-
-  @keyframes pulseGlow {
-    0% {
-      box-shadow: 0 0 20px hsl(var(--primary) / 0.3);
-      filter: brightness(1);
-    }
-    100% {
-      box-shadow: 0 0 40px hsl(var(--primary) / 0.6);
-      filter: brightness(1.1);
-    }
-  }
+  
 
   /* Section Separators */
   .section-separator {
@@ -543,7 +553,7 @@
 
   .hover-lift:hover {
     transform: translateY(-4px);
-    box-shadow: 0 8px 24px rgba(14, 165, 233, 0.12),
+    box-shadow: 0 8px 24px rgba(245, 158, 11, 0.12),
       0 4px 8px rgba(0, 0, 0, 0.04);
   }
 
@@ -552,7 +562,7 @@
   }
 
   .hover-glow:hover {
-    box-shadow: 0 4px 16px rgba(14, 165, 233, 0.15);
+    box-shadow: 0 4px 16px rgba(245, 158, 11, 0.15);
     border-color: hsl(var(--primary) / 0.3);
   }
 
@@ -596,28 +606,7 @@
     }
   }
 
-  /* Loading Animation */
-  .loading-dots::after {
-    content: "";
-    animation: loadingDots 1.5s infinite;
-  }
-
-  @keyframes loadingDots {
-    0%,
-    20% {
-      content: "";
-    }
-    40% {
-      content: ".";
-    }
-    60% {
-      content: "..";
-    }
-    80%,
-    100% {
-      content: "...";
-    }
-  }
+  
 
   /* Responsive Optimizations */
   @media (max-width: 768px) {
@@ -696,11 +685,11 @@
     will-change: transform, box-shadow;
   }
 
-  .particle {
-    will-change: transform, opacity;
-  }
-
-  /* Reduced Motion Support */
+  /* Reduced Motion Support
+     This covers CSS-declared animations and transitions only. Framer Motion drives
+     its animations as inline styles from JS, so it is unaffected by anything here —
+     that side is handled by MotionConfig reducedMotion="user" in App.tsx and by the
+     useParallax / useReducedMotion guards in the components. Both halves are needed. */
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
@@ -708,10 +697,6 @@
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
-    }
-
-    .particle {
-      display: none;
     }
   }
 
@@ -725,151 +710,66 @@
       border-color: hsl(var(--foreground));
     }
 
-    .glow-text,
     .text-shimmer {
       -webkit-text-fill-color: hsl(var(--foreground));
       color: hsl(var(--foreground));
     }
   }
 
-  /* Skill Bubbles Animation */
-  .skill-bubble {
-    animation: floatBubble 6s ease-in-out infinite;
+  /* Integration diagram — a data pulse travelling along a connector.
+     The paths carry pathLength="100", so these are normalised units, not user
+     units: a 3-long dash in a 100-long period means exactly one dash on the wire
+     at a time and a full traverse per cycle with no dead gap — identical speed on
+     every connector regardless of its real length.
+     Counting the offset down moves the dash from the external system to the hub.
+     Not GPU-composited (stroke-dashoffset repaints), but seven short paths is
+     cheap. The pulse is omitted outright under reduced motion by
+     IntegrationFlowSection rather than relying on the global override. */
+  /* The pulse carries the direction itself — no separate arrows or chevrons.
+     Instead of one uniform dash, the pattern is four dashes of increasing length
+     (1, 2, 3, 5) separated by short gaps, then one long gap that fills the rest of
+     the 100-unit normalised path. That reads as a comet: a broad head with a
+     tapering trail behind it, so which way it travels is legible from a single
+     frame rather than only from watching it move.
+
+     Dash order matters. Counting the offset down moves the pattern forward along
+     the path, and the element at the highest path position leads — so the head
+     (5) has to be the LAST dash in a forward comet. */
+  .flow-pulse {
+    stroke-dasharray: 1 3 2 3 3 3 5 80;
+    animation: flowPulse 2.8s linear infinite;
   }
 
-  @keyframes floatBubble {
-    0%,
-    100% {
-      transform: translateY(0px);
+  /* Hub -> system. `reverse` counts the offset up instead, which moves the pattern
+     backwards, so now the FIRST dash leads and the taper has to be mirrored.
+     Two-way links render both this and .flow-pulse at once: opposing traffic on
+     the same wire, which reads as a sync far more directly than one pulse
+     bouncing back and forth did. */
+  .flow-pulse-rev {
+    stroke-dasharray: 5 3 3 3 2 3 1 80;
+    animation-direction: reverse;
+  }
+
+  @keyframes flowPulse {
+    from {
+      stroke-dashoffset: 100;
     }
-    50% {
-      transform: translateY(-10px);
-    }
-  }
-
-  /* Progress Bar Glow Effect */
-  .progress-bar {
-    position: relative;
-    overflow: hidden;
-  }
-
-  .progress-bar::after {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: -100%;
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(
-      90deg,
-      transparent,
-      rgba(255, 255, 255, 0.4),
-      transparent
-    );
-    animation: progressShine 2s infinite;
-  }
-
-  @keyframes progressShine {
-    0% {
-      left: -100%;
-    }
-    100% {
-      left: 100%;
+    to {
+      stroke-dashoffset: 0;
     }
   }
 
-  /* Enhanced Gradient Text */
-  .gradient-text {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-    background-size: 200% 200%;
-    animation: shimmer 3s ease-in-out infinite;
-  }
-
-  /* Streaming Code Background */
-  @keyframes typewriter {
-    0% {
-      width: 0;
+  /* Reduced motion keeps the comets but parks them mid-wire. The taper is the
+     only thing indicating direction now, so suppressing them entirely — as the
+     earlier version did — would drop that information rather than just the
+     movement. The global override in this file would otherwise snap them to
+     offset 0 and bunch them against the node. */
+  @media (prefers-reduced-motion: reduce) {
+    .flow-pulse,
+    .flow-pulse-rev {
+      animation: none !important;
+      stroke-dashoffset: 42;
     }
-    100% {
-      width: 100%;
-    }
-  }
-
-  @keyframes blinkCursor {
-    0%,
-    50% {
-      border-right-color: transparent;
-    }
-    51%,
-    100% {
-      border-right-color: currentColor;
-    }
-  }
-
-  .animate-typewriter {
-    overflow: hidden;
-    border-right: 2px solid;
-    white-space: nowrap;
-    animation: typewriter 15s steps(40, end) infinite,
-      blinkCursor 0.75s step-end infinite;
-  }
-
-  .animate-typewriter-delayed {
-    overflow: hidden;
-    border-right: 2px solid;
-    white-space: nowrap;
-    animation: typewriter 18s steps(45, end) infinite,
-      blinkCursor 0.75s step-end infinite;
-    animation-delay: -3s;
-  }
-
-  .animate-typewriter-delayed-2 {
-    overflow: hidden;
-    border-right: 2px solid;
-    white-space: nowrap;
-    animation: typewriter 20s steps(50, end) infinite,
-      blinkCursor 0.75s step-end infinite;
-    animation-delay: -6s;
-  }
-
-  .animate-typewriter-delayed-3 {
-    overflow: hidden;
-    border-right: 2px solid;
-    white-space: nowrap;
-    animation: typewriter 22s steps(55, end) infinite,
-      blinkCursor 0.75s step-end infinite;
-    animation-delay: -9s;
-  }
-
-  .animate-typewriter-delayed-4 {
-    overflow: hidden;
-    border-right: 2px solid;
-    white-space: nowrap;
-    animation: typewriter 25s steps(60, end) infinite,
-      blinkCursor 0.75s step-end infinite;
-    animation-delay: -12s;
-  }
-
-  @keyframes shimmer {
-    0% {
-      background-position: -200% 0;
-    }
-    100% {
-      background-position: 200% 0;
-    }
-  }
-
-  /* Scroll-based marquee — hidden scrollbar */
-  .marquee-scroll-container {
-    scrollbar-width: none; /* Firefox */
-    -ms-overflow-style: none; /* IE/Edge */
-  }
-
-  .marquee-scroll-container::-webkit-scrollbar {
-    display: none; /* Chrome, Safari */
   }
 
   /* Frosted glass surface (used by contact card) */

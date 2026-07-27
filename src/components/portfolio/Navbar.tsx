@@ -3,6 +3,36 @@ import { useState, useEffect } from "react";
 import { useTheme } from "next-themes";
 import { Home, Sun, Moon, Menu, X } from "lucide-react";
 
+const navItems = [
+  { name: "Home", href: "#hero", icon: Home },
+  { name: "About", href: "#about" },
+  { name: "Experience", href: "#experience" },
+  { name: "Skills", href: "#skills" },
+  { name: "Projects", href: "#projects" },
+  { name: "Certifications", href: "#certificates" },
+  { name: "Contact", href: "#contact" },
+];
+
+/**
+ * Every scrollable section id -> the nav item that should light up for it.
+ *
+ * Not every section gets its own nav entry. `impact` reads as part of the opening,
+ * and `integrations` is a continuation of the project work, so they borrow the
+ * neighbouring item's highlight. Without them listed here at all, scrolling
+ * through either one would match nothing and snap the indicator back to Home.
+ */
+const SECTION_TO_NAV: Record<string, string> = {
+  hero: "hero",
+  impact: "hero",
+  about: "about",
+  experience: "experience",
+  skills: "skills",
+  projects: "projects",
+  integrations: "projects",
+  certificates: "certificates",
+  contact: "contact",
+};
+
 export const Navbar = () => {
   const [scrolled, setScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState("");
@@ -14,46 +44,43 @@ export const Navbar = () => {
   const isDark = resolvedTheme === "dark";
 
   useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 50);
-      
-      // Update active section based on scroll position
-      const sections = ["hero", "about", "experience", "skills", "projects", "certificates", "contact"];
-      let currentSection = "hero";
-      
-      // Find the section that's currently in view
-      for (let i = sections.length - 1; i >= 0; i--) {
-        const element = document.getElementById(sections[i]);
-        if (element) {
-          const rect = element.getBoundingClientRect();
-          // Section is considered active if it's in the top portion of the viewport
-          if (rect.top <= 200 && rect.bottom >= 200) {
-            currentSection = sections[i];
-            break;
-          }
-        }
-      }
-      
-      // No mapping needed - each section should be highlighted independently
-      
-      setActiveSection(currentSection);
-    };
-    
-    window.addEventListener("scroll", handleScroll);
-    // Call once to set initial state
+    const handleScroll = () => setScrolled(window.scrollY > 50);
+    window.addEventListener("scroll", handleScroll, { passive: true });
     handleScroll();
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  const navItems = [
-    { name: "Home", href: "#hero", icon: Home },
-    { name: "About", href: "#about" },
-    { name: "Experience", href: "#experience" },
-    { name: "Skills", href: "#skills" },
-    { name: "Projects", href: "#projects" },
-    { name: "Certifications", href: "#certificates" },
-    { name: "Contact", href: "#contact" },
-  ];
+  /* Scroll spy.
+     Previously a scroll listener that called getBoundingClientRect on every
+     section for every scroll event — a forced layout per frame while scrolling.
+     An IntersectionObserver gets the same answer from the compositor and only
+     fires when a section actually crosses the line.
+
+     The trigger is a thin band between 15% and 20% of viewport height: whichever
+     section is crossing it owns the nav. Both insets must leave the band a
+     positive height — e.g. "-180px 0px -100%" would put the bottom edge above the
+     top edge and the observer would never report an intersection at all. */
+  useEffect(() => {
+    const observed = Object.keys(SECTION_TO_NAV)
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => el !== null);
+
+    if (observed.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            setActiveSection(SECTION_TO_NAV[entry.target.id] ?? "hero");
+          }
+        }
+      },
+      { rootMargin: "-15% 0px -80% 0px", threshold: 0 }
+    );
+
+    observed.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, []);
 
   const scrollToSection = (href: string) => {
     const element = document.querySelector(href);

@@ -1,7 +1,6 @@
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useInView } from "framer-motion";
 import { useRef, useState, useEffect } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import {
   Calendar,
@@ -11,7 +10,6 @@ import {
   Code,
   Target,
   LucideIcon,
-  Briefcase,
 } from "lucide-react";
 
 interface Experience {
@@ -265,18 +263,7 @@ const StackingExperienceCard = ({
 
 export const ExperienceSection = () => {
   const ref = useRef(null);
-  const sectionRef = useRef<HTMLElement>(null);
   const isInView = useInView(ref, { once: true, amount: 0.1 });
-
-  // Parallax for background decorative elements
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ["start end", "end start"],
-  });
-
-  const orbY1 = useTransform(scrollYProgress, [0, 1], [120, -120]);
-  const orbY2 = useTransform(scrollYProgress, [0, 1], [80, -160]);
-  const orbY3 = useTransform(scrollYProgress, [0, 1], [160, -80]);
 
   const experiences: Experience[] = [
     {
@@ -321,30 +308,7 @@ export const ExperienceSection = () => {
   ];
 
   return (
-    <section id="experience" className="py-20 px-4 ai-bg relative" ref={sectionRef}>
-      {/* Parallax Background — overflow scoped here only */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <motion.div
-          className="absolute -top-10 left-[5%] w-72 h-72 bg-primary/4 rounded-full blur-3xl will-change-transform"
-          style={{ y: orbY1 }}
-        />
-        <motion.div
-          className="absolute top-1/2 -right-16 w-64 h-64 bg-accent/5 rounded-full blur-3xl will-change-transform"
-          style={{ y: orbY2 }}
-        />
-        <motion.div
-          className="absolute bottom-20 left-[20%] w-48 h-48 bg-primary/3 rounded-full blur-2xl will-change-transform"
-          style={{ y: orbY3 }}
-        />
-        <motion.div
-          className="absolute top-[15%] right-[12%] w-2 h-2 rounded-full bg-accent/20 will-change-transform"
-          style={{ y: orbY1 }}
-        />
-        <motion.div
-          className="absolute bottom-[25%] left-[8%] w-1.5 h-1.5 rounded-full bg-primary/25 will-change-transform"
-          style={{ y: orbY3 }}
-        />
-      </div>
+    <section id="experience" className="py-20 px-4 ai-bg relative">
 
       <div className="max-w-6xl mx-auto relative z-10">
         {/* Section Header */}

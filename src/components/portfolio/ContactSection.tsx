@@ -1,4 +1,4 @@
-import { motion, useScroll, useTransform, useMotionValue, useSpring } from 'framer-motion';
+import { motion, useMotionValue, useSpring } from 'framer-motion';
 import { useInView } from 'react-intersection-observer';
 import { useRef } from 'react';
 import { Github, Linkedin, Mail, ArrowUpRight, Sparkles } from 'lucide-react';
@@ -31,20 +31,6 @@ export const ContactSection = () => {
     threshold: 0.1,
     triggerOnce: true,
   });
-
-  const sectionRef = useRef(null);
-
-  // Parallax for background blobs
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ["start end", "end start"]
-  });
-
-  const blobY1 = useTransform(scrollYProgress, [0, 1], [100, -80]);
-  const blobY2 = useTransform(scrollYProgress, [0, 1], [60, -120]);
-  const blobY3 = useTransform(scrollYProgress, [0, 1], [130, -50]);
-  const blobX1 = useTransform(scrollYProgress, [0, 1], [-20, 30]);
-  const blobX2 = useTransform(scrollYProgress, [0, 1], [20, -25]);
 
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -99,31 +85,8 @@ export const ContactSection = () => {
   ];
 
   return (
-    <section id="contact" className="py-24 relative overflow-hidden" ref={sectionRef}>
+    <section id="contact" className="py-24 relative overflow-hidden">
       {/* Background Blobs — now parallax-driven */}
-      <div className="absolute inset-0 pointer-events-none">
-        <motion.div
-          className="absolute top-1/4 left-[15%] w-80 h-80 bg-primary/8 rounded-full blur-3xl will-change-transform"
-          style={{ y: blobY1, x: blobX1 }}
-        />
-        <motion.div
-          className="absolute bottom-1/4 right-[15%] w-80 h-80 bg-accent/8 rounded-full blur-3xl will-change-transform"
-          style={{ y: blobY2, x: blobX2 }}
-        />
-        <motion.div
-          className="absolute top-1/2 left-1/2 -translate-x-1/2 w-96 h-96 bg-secondary/5 rounded-full blur-3xl will-change-transform"
-          style={{ y: blobY3 }}
-        />
-        {/* Subtle depth dots */}
-        <motion.div
-          className="absolute top-[20%] right-[10%] w-2 h-2 rounded-full bg-primary/20 will-change-transform"
-          style={{ y: blobY2 }}
-        />
-        <motion.div
-          className="absolute bottom-[30%] left-[5%] w-1.5 h-1.5 rounded-full bg-accent/25 will-change-transform"
-          style={{ y: blobY1 }}
-        />
-      </div>
 
       <div className="container mx-auto px-6 relative z-10" ref={ref}>
         <motion.div

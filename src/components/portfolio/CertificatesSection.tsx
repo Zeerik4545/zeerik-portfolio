@@ -1,4 +1,5 @@
-import { motion, useScroll, useTransform, useMotionValue, useSpring } from "framer-motion";
+import { motion, useTransform, useMotionValue, useSpring } from "framer-motion";
+import type { Variants } from "framer-motion";
 import { useInView } from "framer-motion";
 import { useRef } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -30,24 +31,13 @@ const TiltCard = ({ children, className = "" }: { children: React.ReactNode; cla
 
 export const CertificatesSection = () => {
   const ref = useRef(null);
-  const sectionRef = useRef(null);
   const isInView = useInView(ref, { once: true, amount: 0.1 });
-
-  // Parallax for background decorative elements
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ["start end", "end start"]
-  });
-
-  const orbY1 = useTransform(scrollYProgress, [0, 1], [90, -90]);
-  const orbY2 = useTransform(scrollYProgress, [0, 1], [60, -130]);
-  const floatX = useTransform(scrollYProgress, [0, 1], [-15, 20]);
 
   const certificates = [
     {
       title: "Salesforce Platform Developer I (PD1)",
       issuer: "Salesforce",
-      date: "2023",
+      date: "2025",
       description: "Salesforce's foundational developer certification — validating the skills to build custom applications on the Lightning Platform using Apex, Lightning Web Components, and the platform's declarative capabilities.",
       skills: ["Apex", "LWC", "Data Model", "Security & Access"],
       icon: Award,
@@ -75,14 +65,17 @@ export const CertificatesSection = () => {
     },
   };
 
-  const itemVariants = {
+  // `as const` on the transition type: without it TS widens "spring" to `string`,
+  // which doesn't satisfy Framer's AnimationGeneratorType union and made this the
+  // one type error in the project.
+  const itemVariants: Variants = {
     hidden: { opacity: 0, y: 30, scale: 0.95 },
-    visible: { 
-      opacity: 1, 
-      y: 0, 
+    visible: {
+      opacity: 1,
+      y: 0,
       scale: 1,
       transition: {
-        type: "spring",
+        type: "spring" as const,
         stiffness: 100,
         damping: 12
       }
@@ -90,26 +83,7 @@ export const CertificatesSection = () => {
   };
 
   return (
-    <section id="certificates" className="py-20 px-4 ai-bg relative overflow-hidden" ref={sectionRef}>
-      {/* Parallax Background Decorations */}
-      <div className="absolute inset-0 pointer-events-none">
-        <motion.div
-          className="absolute -top-10 -left-10 w-72 h-72 bg-accent/4 rounded-full blur-3xl will-change-transform"
-          style={{ y: orbY1, x: floatX }}
-        />
-        <motion.div
-          className="absolute bottom-10 right-[5%] w-64 h-64 bg-primary/5 rounded-full blur-3xl will-change-transform"
-          style={{ y: orbY2 }}
-        />
-        <motion.div
-          className="absolute top-[25%] right-[15%] w-2 h-2 rounded-full bg-primary/20 will-change-transform"
-          style={{ y: orbY2 }}
-        />
-        <motion.div
-          className="absolute bottom-[20%] left-[10%] w-1.5 h-1.5 rounded-full bg-accent/25 will-change-transform"
-          style={{ y: orbY1 }}
-        />
-      </div>
+    <section id="certificates" className="py-20 px-4 ai-bg relative overflow-hidden">
 
       <div className="max-w-6xl mx-auto relative z-10">
         <motion.div

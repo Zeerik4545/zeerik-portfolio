@@ -1,44 +1,12 @@
-import { motion, useScroll, useTransform, useMotionValue, useSpring, useInView as useFramerInView } from "framer-motion";
-import { useRef, useEffect } from "react";
+import { motion, useInView as useFramerInView } from "framer-motion";
+import { useRef } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Code, Cloud, Zap, Workflow, Users, Plug, Layers, Database, Shield, Award, Headset } from "lucide-react";
-
-/** Animated counter — springs from 0 to target when scrolled into view. */
-const AnimatedCounter = ({ target, suffix = "" }: { target: number; suffix: string }) => {
-  const ref = useRef<HTMLSpanElement>(null);
-  const isInView = useFramerInView(ref, { once: true, amount: 0.3 });
-  const motionVal = useMotionValue(0);
-  const spring = useSpring(motionVal, { stiffness: 60, damping: 20, mass: 1 });
-
-  useEffect(() => {
-    if (isInView) motionVal.set(target);
-  }, [isInView, target, motionVal]);
-
-  useEffect(() => {
-    const unsubscribe = spring.on("change", (v) => {
-      if (ref.current) ref.current.textContent = `${Math.round(v)}${suffix}`;
-    });
-    return unsubscribe;
-  }, [spring, suffix]);
-
-  return <span ref={ref}>0{suffix}</span>;
-};
+import { AnimatedCounter } from "./AnimatedCounter";
 
 export const AboutSection = () => {
   const ref = useRef(null);
-  const sectionRef = useRef(null);
   const isInView = useFramerInView(ref, { once: true, amount: 0.1 });
-
-  // Parallax for background decorative elements
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ["start end", "end start"]
-  });
-
-  const orbY1 = useTransform(scrollYProgress, [0, 1], [100, -100]);
-  const orbY2 = useTransform(scrollYProgress, [0, 1], [60, -140]);
-  const orbY3 = useTransform(scrollYProgress, [0, 1], [140, -60]);
-  const floatX = useTransform(scrollYProgress, [0, 1], [-20, 20]);
 
   const expertise = [
     { name: "Apex Development", icon: Code, color: "text-primary" },
@@ -61,15 +29,7 @@ export const AboutSection = () => {
   ];
 
   return (
-    <section id="about" className="py-20 px-4 ai-bg relative overflow-hidden" ref={sectionRef}>
-      {/* Parallax Background Decorations */}
-      <div className="absolute inset-0 pointer-events-none">
-        <motion.div className="absolute -top-20 -right-20 w-80 h-80 bg-primary/5 rounded-full blur-3xl will-change-transform" style={{ y: orbY1, x: floatX }} />
-        <motion.div className="absolute bottom-10 -left-20 w-72 h-72 bg-accent/5 rounded-full blur-3xl will-change-transform" style={{ y: orbY2 }} />
-        <motion.div className="absolute top-1/3 right-1/4 w-40 h-40 bg-primary/3 rounded-full blur-2xl will-change-transform" style={{ y: orbY3 }} />
-        <motion.div className="absolute top-[20%] left-[10%] w-2 h-2 rounded-full bg-primary/20 will-change-transform" style={{ y: orbY2 }} />
-        <motion.div className="absolute bottom-[30%] right-[8%] w-1.5 h-1.5 rounded-full bg-accent/25 will-change-transform" style={{ y: orbY1 }} />
-      </div>
+    <section id="about" className="py-20 px-4 ai-bg relative overflow-hidden">
 
       <div className="max-w-7xl mx-auto relative z-10">
         <motion.div

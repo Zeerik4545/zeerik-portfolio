@@ -1,28 +1,28 @@
-import { motion, useScroll, useTransform } from 'framer-motion';
+import { motion, useScroll, useTransform, useReducedMotion } from 'framer-motion';
 import { ChevronDown, ArrowRight, Github, Linkedin, Mail, Download } from 'lucide-react';
 import { useRef } from 'react';
 import { Button } from '@/components/ui/button';
+import { useParallax } from '@/hooks/useScrollAnimation';
+import { SplitText } from './SplitText';
+import { MagneticButton } from './MagneticButton';
 
 export const HeroSectionNew = () => {
   const heroRef = useRef(null);
+  const shouldReduce = useReducedMotion();
   const { scrollYProgress } = useScroll({
     target: heroRef,
     offset: ["start start", "end start"]
   });
 
-  // Content parallax
-  const y = useTransform(scrollYProgress, [0, 1], ["0%", "50%"]);
+  // Content parallax — translate/scale opt out under reduced motion, opacity stays
+  const y = useTransform(scrollYProgress, [0, 1], shouldReduce ? ["0%", "0%"] : ["0%", "50%"]);
   const opacity = useTransform(scrollYProgress, [0, 0.5, 1], [1, 0.5, 0]);
-  const scale = useTransform(scrollYProgress, [0, 1], [1, 0.8]);
+  const scale = useTransform(scrollYProgress, [0, 1], shouldReduce ? [1, 1] : [1, 0.8]);
 
-  // Multi-layer background parallax — different speeds for depth
-  const orbY1 = useTransform(scrollYProgress, [0, 1], [0, -200]);   // slow orb
-  const orbY2 = useTransform(scrollYProgress, [0, 1], [0, -320]);   // faster orb
-  const orbY3 = useTransform(scrollYProgress, [0, 1], [0, -140]);   // slowest orb
-  const gridY = useTransform(scrollYProgress, [0, 1], [0, -80]);    // grid moves very slowly
-  const orbScale1 = useTransform(scrollYProgress, [0, 0.5, 1], [1, 1.15, 0.9]);
-  const orbScale2 = useTransform(scrollYProgress, [0, 0.5, 1], [1, 1.25, 0.85]);
-  const orbOpacity = useTransform(scrollYProgress, [0, 0.7, 1], [1, 0.6, 0]);
+  // The grid is the only background layer left — the orbs are gone. It drifts
+  // slowly to keep a sense of depth behind the content parallax.
+  const gridY = useParallax(scrollYProgress, [0, -80]);
+  const gridOpacity = useTransform(scrollYProgress, [0, 0.7, 1], [1, 0.6, 0]);
 
   // Scroll indicator fades away faster
   const scrollIndicatorOpacity = useTransform(scrollYProgress, [0, 0.15], [1, 0]);
@@ -41,69 +41,17 @@ export const HeroSectionNew = () => {
       id="hero"
       className="relative min-h-screen flex items-center justify-center overflow-hidden bg-gradient-to-b from-background via-background to-background-secondary"
     >
-      {/* Animated Background Elements with Multi-Layer Parallax */}
+      {/* Background.
+          Previously three blurred gradient orbs on separate parallax layers plus
+          three decorative dots. The grid is what's left: it does the depth job the
+          orbs were nominally there for, and it matches the ambient grid on
+          body::before so the hero doesn't read as a different surface. The hero
+          needs its own copy because its gradient background is opaque and would
+          otherwise hide the page-level one. */}
       <div className="absolute inset-0 overflow-hidden">
-        {/* Floating Gradient Orb 1 — Slow Layer */}
-        <motion.div
-          className="absolute top-20 left-10 w-96 h-96 bg-primary/10 rounded-full blur-3xl will-change-transform"
-          style={{ y: orbY1, scale: orbScale1, opacity: orbOpacity }}
-          animate={{
-            x: [0, 100, 0],
-            y: [0, -50, 0],
-          }}
-          transition={{
-            duration: 20,
-            repeat: Infinity,
-            ease: "easeInOut"
-          }}
-        />
-
-        {/* Floating Gradient Orb 2 — Faster Layer */}
-        <motion.div
-          className="absolute bottom-20 right-10 w-96 h-96 bg-accent/10 rounded-full blur-3xl will-change-transform"
-          style={{ y: orbY2, scale: orbScale2, opacity: orbOpacity }}
-          animate={{
-            x: [0, -80, 0],
-          }}
-          transition={{
-            duration: 25,
-            repeat: Infinity,
-            ease: "easeInOut"
-          }}
-        />
-
-        {/* Floating Gradient Orb 3 — Subtle Accent (new) */}
-        <motion.div
-          className="absolute top-1/2 left-1/2 -translate-x-1/2 w-[500px] h-[500px] bg-primary/5 rounded-full blur-3xl will-change-transform"
-          style={{ y: orbY3, opacity: orbOpacity }}
-          animate={{
-            scale: [1, 1.1, 1],
-          }}
-          transition={{
-            duration: 15,
-            repeat: Infinity,
-            ease: "easeInOut"
-          }}
-        />
-
-        {/* Grid Pattern — Very Slow Parallax */}
         <motion.div
           className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:64px_64px] will-change-transform"
-          style={{ y: gridY }}
-        />
-
-        {/* Decorative Dots — Parallax depth markers */}
-        <motion.div
-          className="absolute top-[15%] right-[20%] w-2 h-2 rounded-full bg-primary/30 will-change-transform"
-          style={{ y: orbY2 }}
-        />
-        <motion.div
-          className="absolute top-[70%] left-[15%] w-3 h-3 rounded-full bg-accent/20 will-change-transform"
-          style={{ y: orbY1 }}
-        />
-        <motion.div
-          className="absolute top-[40%] right-[10%] w-1.5 h-1.5 rounded-full bg-primary/25 will-change-transform"
-          style={{ y: orbY3 }}
+          style={{ y: gridY, opacity: gridOpacity }}
         />
       </div>
 
@@ -161,39 +109,13 @@ export const HeroSectionNew = () => {
         </motion.div>
 
         {/* Main Heading with Stagger Animation */}
-        <motion.h2
-          className="text-3xl md:text-5xl lg:text-6xl font-bold mb-6 leading-tight"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.8, delay: 0.8 }}
-        >
-          <motion.span
-            className="inline-block"
-            initial={{ y: 100, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            transition={{ duration: 0.8, delay: 0.9, type: "spring", stiffness: 100 }}
-          >
-            Building
-          </motion.span>
+        <h2 className="text-3xl md:text-5xl lg:text-6xl font-bold mb-6 leading-tight">
+          <SplitText text="Building" delay={0.85} />
           {" "}
-          <motion.span
-            className="inline-block text-primary"
-            initial={{ y: 100, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            transition={{ duration: 0.8, delay: 1.0, type: "spring", stiffness: 100 }}
-          >
-            Scalable Salesforce
-          </motion.span>
+          <SplitText text="Scalable Salesforce" className="text-primary" delay={0.97} />
           {" "}
-          <motion.span
-            className="inline-block"
-            initial={{ y: 100, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            transition={{ duration: 0.8, delay: 1.1, type: "spring", stiffness: 100 }}
-          >
-            Solutions
-          </motion.span>
-        </motion.h2>
+          <SplitText text="Solutions" delay={1.27} />
+        </h2>
 
         {/* Subtitle */}
         <motion.p
@@ -213,28 +135,33 @@ export const HeroSectionNew = () => {
           transition={{ duration: 0.8, delay: 1 }}
           className="flex flex-col sm:flex-row items-center justify-center gap-4"
         >
-          <Button
-            onClick={scrollToProjects}
-            size="lg"
-            className="btn-3d group relative overflow-hidden"
-          >
-            <span className="relative z-10 flex items-center gap-2">
-              View My Work
-              <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-            </span>
-          </Button>
+          <MagneticButton>
+            <Button
+              onClick={scrollToProjects}
+              size="lg"
+              className="btn-3d group relative overflow-hidden"
+            >
+              <span className="relative z-10 flex items-center gap-2">
+                View My Work
+                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+              </span>
+            </Button>
+          </MagneticButton>
 
-          <Button
-            onClick={scrollToContact}
-            size="lg"
-            variant="outline"
-            className="group border-2 border-primary/30 hover:border-primary/50 hover:bg-primary/5"
-          >
-            <span className="flex items-center gap-2">
-              Get In Touch
-            </span>
-          </Button>
+          <MagneticButton>
+            <Button
+              onClick={scrollToContact}
+              size="lg"
+              variant="outline"
+              className="group border-2 border-primary/30 hover:border-primary/50 hover:bg-primary/5"
+            >
+              <span className="flex items-center gap-2">
+                Get In Touch
+              </span>
+            </Button>
+          </MagneticButton>
 
+          <MagneticButton>
           <Button
             asChild
             size="lg"
@@ -246,6 +173,7 @@ export const HeroSectionNew = () => {
               Download CV
             </a>
           </Button>
+          </MagneticButton>
         </motion.div>
 
         {/* Social Media Links */}

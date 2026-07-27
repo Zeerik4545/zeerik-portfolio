@@ -1,8 +1,10 @@
 import { Navbar } from "@/components/portfolio/Navbar";
 import { HeroSectionNew } from "@/components/portfolio/HeroSectionNew";
+import { ImpactSection } from "@/components/portfolio/ImpactSection";
 import { AboutSection } from "@/components/portfolio/AboutSection";
 import { SkillsSection } from "@/components/portfolio/SkillsSection";
 import { ProjectsSection } from "@/components/portfolio/ProjectsSection";
+import { IntegrationFlowSection } from "@/components/portfolio/IntegrationFlowSection";
 import { ExperienceSection } from "@/components/portfolio/ExperienceSection";
 import { CertificatesSection } from "@/components/portfolio/CertificatesSection";
 import { ContactSection } from "@/components/portfolio/ContactSection";
@@ -22,6 +24,10 @@ const Index = () => {
 
       {/* Hero Section with Parallax */}
       <HeroSectionNew />
+
+      {/* Outcome metrics — placed immediately after the hero so the strongest
+          proof is the first thing below the fold */}
+      <ImpactSection />
 
       {/* About Section with Reveal Animation */}
       <RevealAnimation>
@@ -48,6 +54,12 @@ const Index = () => {
       <RevealAnimation>
         <ProjectsSection />
       </RevealAnimation>
+
+      <SectionSeparatorEnhanced />
+
+      {/* Integration topology — sits after Projects so the client names in the
+          diagram are already familiar by the time it's read */}
+      <IntegrationFlowSection />
 
       <SectionSeparatorEnhanced />
 

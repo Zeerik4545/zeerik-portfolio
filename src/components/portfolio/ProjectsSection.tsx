@@ -1,6 +1,6 @@
-import { motion, useScroll, useTransform, useMotionValue, useSpring } from "framer-motion";
+import { motion, useTransform, useMotionValue, useSpring, useReducedMotion } from "framer-motion";
 import { useInView } from "framer-motion";
-import { useRef, useState, useCallback, useEffect } from "react";
+import { useRef, useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -33,11 +33,14 @@ const ImageGallery = ({ images, title }: { images: string[]; title: string }) =>
 /* ── 3D tilt card wrapper ── */
 const TiltCard = ({ children, className = "" }: { children: React.ReactNode; className?: string }) => {
   const ref = useRef<HTMLDivElement>(null);
+  // Pointer-driven rotation is applied through `style`, not an animation, so it
+  // has to check the preference itself rather than relying on MotionConfig.
+  const shouldReduce = useReducedMotion();
   const mx = useMotionValue(0);
   const my = useMotionValue(0);
-  const rotateX = useSpring(useTransform(my, [-0.5, 0.5], [6, -6]), { stiffness: 300, damping: 30 });
-  const rotateY = useSpring(useTransform(mx, [-0.5, 0.5], [-6, 6]), { stiffness: 300, damping: 30 });
-  const handleMouse = (e: React.MouseEvent) => { const r = ref.current?.getBoundingClientRect(); if (!r) return; mx.set((e.clientX - r.left) / r.width - 0.5); my.set((e.clientY - r.top) / r.height - 0.5); };
+  const rotateX = useSpring(useTransform(my, [-0.5, 0.5], shouldReduce ? [0, 0] : [6, -6]), { stiffness: 300, damping: 30 });
+  const rotateY = useSpring(useTransform(mx, [-0.5, 0.5], shouldReduce ? [0, 0] : [-6, 6]), { stiffness: 300, damping: 30 });
+  const handleMouse = (e: React.MouseEvent) => { if (shouldReduce) return; const r = ref.current?.getBoundingClientRect(); if (!r) return; mx.set((e.clientX - r.left) / r.width - 0.5); my.set((e.clientY - r.top) / r.height - 0.5); };
   const handleLeave = () => { mx.set(0); my.set(0); };
   return (<motion.div ref={ref} style={{ rotateX, rotateY, transformStyle: "preserve-3d" }} onMouseMove={handleMouse} onMouseLeave={handleLeave} className={className}>{children}</motion.div>);
 };
@@ -75,7 +78,7 @@ const ProjectCard = ({ project }: { project: Project }) => {
   const visibleTech = expanded ? project.tech : project.tech.slice(0, 5);
 
   return (
-    <div className="w-[300px] sm:w-[400px] flex-shrink-0 group" style={{ perspective: 1000 }}>
+    <div className="w-full h-full group" style={{ perspective: 1000 }}>
       <TiltCard className="h-full">
         <Card className="project-card h-full group-hover:shadow-2xl group-hover:shadow-primary/10 flex flex-col hover-glow overflow-hidden transition-shadow duration-300">
           {/* Header — image gallery, brand logo, or gradient fallback */}
@@ -190,15 +193,7 @@ const ProjectCard = ({ project }: { project: Project }) => {
 
 export const ProjectsSection = () => {
   const ref = useRef(null);
-  const sectionRef = useRef(null);
   const isInView = useInView(ref, { once: true, amount: 0.1 });
-
-  // Parallax background
-  const { scrollYProgress } = useScroll({ target: sectionRef, offset: ["start end", "end start"] });
-  const orbY1 = useTransform(scrollYProgress, [0, 1], [120, -100]);
-  const orbY2 = useTransform(scrollYProgress, [0, 1], [80, -140]);
-  const orbY3 = useTransform(scrollYProgress, [0, 1], [150, -70]);
-  const floatX = useTransform(scrollYProgress, [0, 1], [-25, 25]);
 
   // ── All projects (unified, no categories) ──
   const projects: Project[] = [
@@ -280,55 +275,8 @@ export const ProjectsSection = () => {
     },
   ];
 
-  // ── Scroll-based marquee (no CSS animation — full JS control) ──
-  const CARD_WIDTH = 432; // 400px card + 32px gap
-  const containerRef = useRef<HTMLDivElement>(null);
-  const [isPaused, setIsPaused] = useState(false);
-  const autoScrollSpeed = 0.8; // px per frame (~48px/s at 60fps)
-
-  // Auto-scroll loop
-  useEffect(() => {
-    const el = containerRef.current;
-    if (!el) return;
-    let raf: number;
-
-    const tick = () => {
-      if (!isPaused) {
-        el.scrollLeft += autoScrollSpeed;
-        // Seamless wrap: jump back when past the first copy
-        const half = el.scrollWidth / 2;
-        if (el.scrollLeft >= half) el.scrollLeft -= half;
-      }
-      raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [isPaused]);
-
-  // Arrow click — smooth native scroll by one card
-  const scrollByCard = useCallback((direction: 1 | -1) => {
-    const el = containerRef.current;
-    if (!el) return;
-    const half = el.scrollWidth / 2;
-
-    // If going left near the start, jump to the duplicate half first
-    if (direction === -1 && el.scrollLeft < CARD_WIDTH) {
-      el.scrollLeft += half;
-    }
-
-    el.scrollBy({ left: direction * CARD_WIDTH, behavior: "smooth" });
-  }, []);
-
   return (
-    <section id="projects" className="py-16 ai-bg relative overflow-hidden" ref={sectionRef}>
-      {/* Parallax background decorations */}
-      <div className="absolute inset-0 pointer-events-none">
-        <motion.div className="absolute -top-10 right-[10%] w-80 h-80 bg-primary/4 rounded-full blur-3xl will-change-transform" style={{ y: orbY1, x: floatX }} />
-        <motion.div className="absolute bottom-10 -left-10 w-72 h-72 bg-accent/5 rounded-full blur-3xl will-change-transform" style={{ y: orbY2 }} />
-        <motion.div className="absolute top-1/3 left-[60%] w-48 h-48 bg-primary/3 rounded-full blur-2xl will-change-transform" style={{ y: orbY3 }} />
-        <motion.div className="absolute top-[12%] left-[8%] w-2 h-2 rounded-full bg-accent/20 will-change-transform" style={{ y: orbY2 }} />
-        <motion.div className="absolute bottom-[15%] right-[6%] w-1.5 h-1.5 rounded-full bg-primary/25 will-change-transform" style={{ y: orbY1 }} />
-      </div>
+    <section id="projects" className="py-16 ai-bg relative overflow-hidden">
 
       {/* Section header */}
       <div className="max-w-7xl mx-auto px-4 relative z-10">
@@ -359,47 +307,30 @@ export const ProjectsSection = () => {
         </motion.div>
       </div>
 
-      {/* ── Infinite scroll carousel with arrow controls ── */}
-      <div
-        className="relative w-full group/carousel"
-        onMouseEnter={() => setIsPaused(true)}
-        onMouseLeave={() => setIsPaused(false)}
-      >
-        {/* Left arrow */}
-        <button
-          onClick={() => scrollByCard(-1)}
-          className="absolute left-4 md:left-8 top-1/2 -translate-y-1/2 z-20 w-12 h-12 rounded-full bg-card/90 backdrop-blur-sm border border-border/50 shadow-lg shadow-black/10 flex items-center justify-center text-foreground hover:bg-primary hover:text-white hover:border-primary hover:shadow-primary/25 transition-all duration-300 opacity-0 group-hover/carousel:opacity-100"
-          aria-label="Previous project"
-        >
-          <ChevronLeft className="w-5 h-5" />
-        </button>
-
-        {/* Right arrow */}
-        <button
-          onClick={() => scrollByCard(1)}
-          className="absolute right-4 md:right-8 top-1/2 -translate-y-1/2 z-20 w-12 h-12 rounded-full bg-card/90 backdrop-blur-sm border border-border/50 shadow-lg shadow-black/10 flex items-center justify-center text-foreground hover:bg-primary hover:text-white hover:border-primary hover:shadow-primary/25 transition-all duration-300 opacity-0 group-hover/carousel:opacity-100"
-          aria-label="Next project"
-        >
-          <ChevronRight className="w-5 h-5" />
-        </button>
-
-        {/* Edge fade masks */}
-        <div
-          className="relative w-full"
-          style={{
-            maskImage: "linear-gradient(to right, transparent, black 4%, black 96%, transparent)",
-            WebkitMaskImage: "linear-gradient(to right, transparent, black 4%, black 96%, transparent)",
-          }}
-        >
-          <div
-            ref={containerRef}
-            className="flex gap-8 overflow-x-auto marquee-scroll-container"
-          >
-            {/* Render cards twice for seamless loop */}
-            {[...projects, ...projects].map((project, i) => (
-              <ProjectCard key={`${project.title}-${i}`} project={project} />
-            ))}
-          </div>
+      {/* ── Project grid ──
+          Previously an auto-scrolling marquee. With only four projects there was
+          nothing to marquee past, and the cards drifted out from under the reader
+          mid-sentence — hover-to-pause does nothing on touch devices. A grid keeps
+          every project on screen and reachable by keyboard and screen reader. */}
+      {/* max-w-4xl, not 7xl: with a 32px gap this lands each card at ~432px — the
+          width the card content was actually designed for. Wider and the copy
+          stretches into over-long measure. */}
+      <div className="max-w-4xl mx-auto px-4 relative z-10">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          {projects.map((project, i) => (
+            <motion.div
+              key={project.title}
+              initial={{ opacity: 0, scale: 0.94, y: 24 }}
+              animate={isInView ? { opacity: 1, scale: 1, y: 0 } : {}}
+              transition={{
+                duration: 0.45,
+                delay: 0.15 + i * 0.08,
+                ease: [0.34, 1.56, 0.64, 1], // back.out(1.4)
+              }}
+            >
+              <ProjectCard project={project} />
+            </motion.div>
+          ))}
         </div>
       </div>
     </section>

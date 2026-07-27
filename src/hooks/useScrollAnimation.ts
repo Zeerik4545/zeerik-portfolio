@@ -1,6 +1,22 @@
-import { useEffect, useState, RefObject } from 'react';
+import { RefObject } from 'react';
 import { useInView } from 'react-intersection-observer';
-import { useScroll, useTransform, MotionValue } from 'framer-motion';
+import { useScroll, useTransform, useReducedMotion, MotionValue } from 'framer-motion';
+
+/**
+ * Scroll-linked parallax that collapses to a no-op under prefers-reduced-motion.
+ *
+ * MotionConfig's reducedMotion="user" only suppresses *animations*; a MotionValue
+ * piped into `style` is applied every frame regardless, so parallax has to opt out
+ * here. Returns a MotionValue pinned to 0 when the user asks for less motion.
+ */
+export const useParallax = (
+  progress: MotionValue<number>,
+  range: [number, number],
+  input: [number, number] = [0, 1]
+) => {
+  const shouldReduce = useReducedMotion();
+  return useTransform(progress, input, shouldReduce ? [0, 0] : range);
+};
 
 export const useScrollAnimation = (threshold = 0.1, rootMargin = '0px 0px -10% 0px') => {
   const { ref, inView } = useInView({
@@ -10,25 +26,6 @@ export const useScrollAnimation = (threshold = 0.1, rootMargin = '0px 0px -10% 0
   });
 
   return { ref, inView };
-};
-
-export const useScrollProgress = () => {
-  const [scrollProgress, setScrollProgress] = useState(0);
-
-  useEffect(() => {
-    const updateScrollProgress = () => {
-      const scrollHeight = document.documentElement.scrollHeight - window.innerHeight;
-      const scrolled = (window.scrollY / scrollHeight) * 100;
-      setScrollProgress(scrolled);
-    };
-
-    window.addEventListener('scroll', updateScrollProgress);
-    updateScrollProgress();
-
-    return () => window.removeEventListener('scroll', updateScrollProgress);
-  }, []);
-
-  return scrollProgress;
 };
 
 /**

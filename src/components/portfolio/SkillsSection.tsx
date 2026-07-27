@@ -1,6 +1,6 @@
-import { motion, useScroll, useTransform, AnimatePresence, LayoutGroup } from 'framer-motion';
+import { motion, AnimatePresence, LayoutGroup } from 'framer-motion';
 import { useInView } from 'react-intersection-observer';
-import { useState, useRef } from 'react';
+import { useState } from 'react';
 import { Code, Layers, Workflow, Cloud, Plug, Database, Zap, FileCode, Users, GitBranch, Boxes, Headset } from 'lucide-react';
 
 type CategoryKey = 'all' | 'development' | 'ui' | 'automation' | 'clouds' | 'integrations';
@@ -11,20 +11,7 @@ export const SkillsSection = () => {
     triggerOnce: true,
   });
 
-  const sectionRef = useRef(null);
   const [selectedCategory, setSelectedCategory] = useState<CategoryKey>('all');
-
-  // Parallax for background decorative elements
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ["start end", "end start"]
-  });
-
-  const orbY1 = useTransform(scrollYProgress, [0, 1], [100, -120]);
-  const orbY2 = useTransform(scrollYProgress, [0, 1], [60, -150]);
-  const orbY3 = useTransform(scrollYProgress, [0, 1], [140, -80]);
-  const floatX1 = useTransform(scrollYProgress, [0, 1], [-30, 30]);
-  const floatX2 = useTransform(scrollYProgress, [0, 1], [20, -20]);
 
   const categories = [
     {
@@ -96,41 +83,8 @@ export const SkillsSection = () => {
     visible: { opacity: 1, scale: 1 },
   };
 
-  const techVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: { opacity: 1, y: 0 },
-  };
-
   return (
-    <section id="skills" className="py-20 relative ai-bg overflow-hidden" ref={sectionRef}>
-      {/* Parallax Background Decorations */}
-      <div className="absolute inset-0 pointer-events-none">
-        <motion.div
-          className="absolute top-10 -right-10 w-80 h-80 bg-accent/4 rounded-full blur-3xl will-change-transform"
-          style={{ y: orbY1, x: floatX1 }}
-        />
-        <motion.div
-          className="absolute bottom-20 -left-16 w-72 h-72 bg-primary/5 rounded-full blur-3xl will-change-transform"
-          style={{ y: orbY2, x: floatX2 }}
-        />
-        <motion.div
-          className="absolute top-1/2 right-[30%] w-48 h-48 bg-accent/3 rounded-full blur-2xl will-change-transform"
-          style={{ y: orbY3 }}
-        />
-        {/* Geometric accents */}
-        <motion.div
-          className="absolute top-[18%] left-[6%] w-3 h-3 rounded-full bg-primary/15 will-change-transform"
-          style={{ y: orbY2 }}
-        />
-        <motion.div
-          className="absolute bottom-[20%] right-[5%] w-2 h-2 rounded-full bg-accent/20 will-change-transform"
-          style={{ y: orbY1 }}
-        />
-        <motion.div
-          className="absolute top-[60%] left-[50%] w-1.5 h-1.5 rounded-full bg-primary/20 will-change-transform"
-          style={{ y: orbY3 }}
-        />
-      </div>
+    <section id="skills" className="py-20 relative ai-bg overflow-hidden">
 
       <div className="container mx-auto px-4 md:px-6 relative z-10" ref={ref}>
         <div className="max-w-7xl mx-auto">
