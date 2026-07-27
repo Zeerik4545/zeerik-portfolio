@@ -1,164 +1,155 @@
-import { motion, useInView as useFramerInView } from "framer-motion";
+import { motion, useInView } from "framer-motion";
 import { useRef } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Code, Cloud, Zap, Workflow, Users, Plug, Layers, Database, Shield, Award, Headset } from "lucide-react";
-import { AnimatedCounter } from "./AnimatedCounter";
+import { SectionHeading } from "./SectionHeading";
+
+/**
+ * About — prose beside a capability index.
+ *
+ * The old version paired three bio paragraphs with a card of ten icon rows and
+ * four animated counters. The counters duplicated the hero and the Impact strip
+ * (three separate places claiming "5+ years"), and ten coloured icons in a
+ * column is a list pretending to be a graphic. Here the capabilities are a
+ * numbered index — the thing they actually are — and the space the counters took
+ * goes to three working principles, which say something the numbers can't.
+ */
+
+const EXPO_OUT = [0.16, 1, 0.3, 1] as const;
+
+const CAPABILITIES = [
+  "Apex — triggers, batch, queueable",
+  "Lightning Web Components",
+  "Flows & declarative automation",
+  "Sales Cloud",
+  "Service Cloud",
+  "Experience Cloud",
+  "REST & SOAP integrations",
+  "Platform Events",
+  "Data modelling & sharing",
+  "Visualforce & Aura",
+];
+
+const PRINCIPLES: [string, string][] = [
+  [
+    "Declarative first",
+    "Flow until it stops being the right tool. Apex is a decision, not a default — the next admin has to maintain what I leave behind.",
+  ],
+  [
+    "Bulkified by default",
+    "Every trigger and batch class is written for 200 records because production will eventually send 200 records.",
+  ],
+  [
+    "Integrations are contracts",
+    "Named credentials, retry paths, and error surfacing built in from the start, not bolted on after the first silent failure.",
+  ],
+];
 
 export const AboutSection = () => {
   const ref = useRef(null);
-  const isInView = useFramerInView(ref, { once: true, amount: 0.1 });
-
-  const expertise = [
-    { name: "Apex Development", icon: Code, color: "text-primary" },
-    { name: "Lightning Web Components", icon: Layers, color: "text-accent" },
-    { name: "Flows & Automation", icon: Workflow, color: "text-primary" },
-    { name: "Sales Cloud", icon: Cloud, color: "text-accent" },
-    { name: "Service Cloud", icon: Headset, color: "text-primary" },
-    { name: "Experience Cloud", icon: Users, color: "text-accent" },
-    { name: "REST & SOAP Integrations", icon: Plug, color: "text-accent" },
-    { name: "Batch Apex & Triggers", icon: Zap, color: "text-primary" },
-    { name: "Data Modeling & Security", icon: Shield, color: "text-accent" },
-    { name: "Visualforce & Aura", icon: Database, color: "text-primary" },
-  ];
-
-  const stats = [
-    { label: "Years Experience", value: 5, suffix: "+", icon: Award },
-    { label: "Projects Delivered", value: 15, suffix: "+", icon: Code },
-    { label: "Integrations Built", value: 15, suffix: "+", icon: Plug },
-    { label: "Salesforce Clouds", value: 3, suffix: "", icon: Cloud },
-  ];
+  const isInView = useInView(ref, { once: true, amount: 0.15 });
 
   return (
-    <section id="about" className="py-20 px-4 ai-bg relative overflow-hidden">
+    <section id="about" className="relative border-b border-border scroll-mt-20">
+      <div className="max-w-[1320px] mx-auto px-5 md:px-8 py-20 md:py-28" ref={ref}>
+        <SectionHeading
+          index="01"
+          label="About"
+          id="about-heading"
+          meta="Senior Salesforce Developer"
+          title={
+            <>
+              Enterprise Salesforce, <span className="text-primary">end to end</span>
+            </>
+          }
+          lead="Five years building and maintaining orgs where the interesting problems are never in a single object — they're in how six systems agree on the same record."
+          className="mb-14 md:mb-20"
+        />
 
-      <div className="max-w-7xl mx-auto relative z-10">
-        <motion.div
-          ref={ref}
-          initial={{ opacity: 0, y: 50 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.8 }}
-          className="space-y-16"
-        >
-          {/* Header */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16">
+          {/* ── Prose ── */}
           <motion.div
-            className="text-center"
-            initial={{ opacity: 0, y: 30 }}
+            className="lg:col-span-7 space-y-6"
+            initial={{ opacity: 0, y: 20 }}
             animate={isInView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.5, delay: 0.1 }}
+            transition={{ duration: 0.6, delay: 0.1, ease: EXPO_OUT }}
           >
-            <motion.div
-              className="flex items-center justify-center gap-3 mb-6"
-              initial={{ opacity: 0, scale: 0.8 }}
-              animate={isInView ? { opacity: 1, scale: 1 } : {}}
-              transition={{ duration: 0.4, delay: 0.15 }}
-            >
-              <Cloud className="w-8 h-8 text-primary" />
-              <Code className="w-8 h-8 text-accent" />
-              <Workflow className="w-8 h-8 text-primary" />
-            </motion.div>
-            <h2 className="text-4xl md:text-5xl font-bold mb-6 text-foreground">
-              About <span className="text-shimmer">Me</span>
-            </h2>
-            <p className="text-lg md:text-xl text-muted-foreground max-w-3xl mx-auto">
-              Senior Salesforce Developer building scalable, integration-rich solutions for enterprise teams
+            <p className="text-lg md:text-xl text-foreground leading-relaxed">
+              I work across the full Salesforce development stack — Apex, LWC,
+              Aura, Visualforce, Flows, Batch Apex and triggers — with the weight
+              of my time going to{" "}
+              <span className="text-primary font-medium">integrations</span>.
             </p>
-          </motion.div>
+            <p className="text-base text-muted-foreground leading-relaxed">
+              That means inbound and outbound both: REST and SOAP services,
+              Platform Events, third-party connectors, and exposing Salesforce as
+              an API provider so external systems can reach platform data and
+              business logic through endpoints I control rather than through a
+              spreadsheet someone emails weekly.
+            </p>
+            <p className="text-base text-muted-foreground leading-relaxed">
+              On the delivery side I've been the only developer on an org and one
+              of many on an enterprise product team — building Experience Cloud
+              portals for external users, migrating legacy Process Builders to
+              Flows, and standing up a Sales Cloud environment from an empty org
+              through to six live integrations.
+            </p>
 
-          {/* Main Content */}
-          <div className="grid lg:grid-cols-2 gap-12 items-center">
-            {/* Bio Text */}
-            <motion.div
-              className="space-y-6"
-              initial={{ opacity: 0, x: -30 }}
-              animate={isInView ? { opacity: 1, x: 0 } : {}}
-              transition={{ duration: 0.5, delay: 0.2 }}
-            >
-              <div className="space-y-4">
-                <p className="text-lg text-muted-foreground leading-relaxed">
-                  I'm a dedicated <span className="text-primary font-semibold">Salesforce Developer</span> with over
-                  <span className="text-accent font-semibold"> 5 years of experience</span> building scalable solutions across
-                  Sales Cloud, Service Cloud, Experience Cloud, and custom implementations. I'm equally comfortable working declaratively or
-                  programmatically, and I take pride in writing clean, bulkified code that holds up under real-world data volumes.
-                </p>
-                <p className="text-lg text-muted-foreground leading-relaxed">
-                  My technical focus spans the full Salesforce development stack — <span className="text-primary font-semibold">Apex</span>,
-                  <span className="text-accent font-semibold"> LWC</span>, Aura, Visualforce, Flows, Batch Apex, and Triggers — with a
-                  strong emphasis on <span className="text-primary font-semibold">integrations</span>.
-                </p>
-                <p className="text-lg text-muted-foreground leading-relaxed">
-                  I have hands-on experience designing both inbound and outbound integrations, including
-                  <span className="text-accent font-semibold"> REST and SOAP APIs</span>, Platform Events, and third-party connectors —
-                  exposing Salesforce as an API provider and building custom endpoints that let external systems securely interact with
-                  Salesforce data and business logic.
-                </p>
-              </div>
-            </motion.div>
-
-            {/* Expertise Card */}
-            <motion.div
-              initial={{ opacity: 0, x: 30 }}
-              animate={isInView ? { opacity: 1, x: 0 } : {}}
-              transition={{ duration: 0.5, delay: 0.25 }}
-            >
-              <Card className="ai-card">
-                <CardHeader>
-                  <CardTitle className="text-2xl font-bold text-foreground flex items-center gap-2">
-                    <Code className="w-6 h-6 text-primary" />
-                    Core Expertise
-                  </CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <div className="grid grid-cols-1 gap-3">
-                    {expertise.map((item, index) => {
-                      const IconComponent = item.icon;
-                      return (
-                        <motion.div
-                          key={item.name}
-                          className="flex items-center gap-3 p-3 rounded-lg bg-secondary/30 hover:bg-secondary/50 transition-colors hover-lift hover-glow"
-                          initial={{ opacity: 0, x: 20 }}
-                          animate={isInView ? { opacity: 1, x: 0 } : {}}
-                          transition={{ duration: 0.4, delay: 0.3 + index * 0.04 }}
-                          whileHover={{ scale: 1.02, x: 5 }}
-                        >
-                          <IconComponent className={`w-5 h-5 ${item.color}`} />
-                          <span className="text-foreground font-medium">{item.name}</span>
-                        </motion.div>
-                      );
-                    })}
-                  </div>
-                </CardContent>
-              </Card>
-            </motion.div>
-          </div>
-
-          {/* Stats Section — Animated Counters */}
-          <motion.div
-            className="grid grid-cols-2 lg:grid-cols-4 gap-6"
-            initial={{ opacity: 0, y: 30 }}
-            animate={isInView ? { opacity: 1, y: 0 } : {}}
-            transition={{ duration: 0.5, delay: 0.3 }}
-          >
-            {stats.map((stat, index) => {
-              const IconComponent = stat.icon;
-              return (
+            {/* Principles */}
+            <div className="pt-6 space-y-0 border-t border-border">
+              {PRINCIPLES.map(([title, body], i) => (
                 <motion.div
-                  key={stat.label}
-                  className="text-center p-6 rounded-xl bg-card/50 border border-border/30 hover:border-primary/50 transition-colors hover-lift hover-glow"
-                  whileHover={{ scale: 1.05, y: -5 }}
-                  initial={{ opacity: 0, y: 20 }}
+                  key={title}
+                  className="flex gap-4 md:gap-6 py-5 border-b border-border last:border-0"
+                  initial={{ opacity: 0, y: 12 }}
                   animate={isInView ? { opacity: 1, y: 0 } : {}}
-                  transition={{ duration: 0.4, delay: 0.35 + index * 0.08 }}
+                  transition={{ duration: 0.5, delay: 0.25 + i * 0.08, ease: EXPO_OUT }}
                 >
-                  <IconComponent className="w-8 h-8 text-primary mx-auto mb-3" />
-                  <div className="text-3xl font-bold text-foreground mb-1">
-                    <AnimatedCounter target={stat.value} suffix={stat.suffix} />
+                  <span className="eyebrow text-primary pt-1 shrink-0 tnum">
+                    {String(i + 1).padStart(2, "0")}
+                  </span>
+                  <div>
+                    <h3 className="text-base font-bold text-foreground mb-1.5">{title}</h3>
+                    <p className="text-sm text-muted-foreground leading-relaxed max-w-prose">
+                      {body}
+                    </p>
                   </div>
-                  <div className="text-sm text-muted-foreground">{stat.label}</div>
                 </motion.div>
-              );
-            })}
+              ))}
+            </div>
           </motion.div>
-        </motion.div>
+
+          {/* ── Capability index ── */}
+          <motion.div
+            className="lg:col-span-5"
+            initial={{ opacity: 0, y: 20 }}
+            animate={isInView ? { opacity: 1, y: 0 } : {}}
+            transition={{ duration: 0.6, delay: 0.18, ease: EXPO_OUT }}
+          >
+            <div className="panel lg:sticky lg:top-24">
+              <div className="flex items-center justify-between px-5 py-3.5 border-b border-border">
+                <span className="eyebrow text-foreground">Core expertise</span>
+                <span className="eyebrow text-muted-foreground tnum">
+                  {CAPABILITIES.length}
+                </span>
+              </div>
+              <ul>
+                {CAPABILITIES.map((item, i) => (
+                  <motion.li
+                    key={item}
+                    className="group flex items-baseline gap-4 px-5 py-3 border-b border-border/60 last:border-0 hover:bg-secondary/40 transition-colors"
+                    initial={{ opacity: 0, x: 12 }}
+                    animate={isInView ? { opacity: 1, x: 0 } : {}}
+                    transition={{ duration: 0.35, delay: 0.25 + i * 0.035 }}
+                  >
+                    <span className="font-mono text-[10px] text-muted-foreground/70 tnum shrink-0 group-hover:text-primary transition-colors">
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                    <span className="text-sm text-foreground">{item}</span>
+                  </motion.li>
+                ))}
+              </ul>
+            </div>
+          </motion.div>
+        </div>
       </div>
     </section>
   );

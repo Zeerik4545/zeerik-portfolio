@@ -1,172 +1,130 @@
-/* General Sans (Indian Type Foundry, via Fontshare). Geometric sans with more
-   personality than Inter or Plex — open apertures, a single-storey g, and tight
-   spacing that holds up at display weight.
+/* ═══════════════════════════════════════════════════════════════════════════
+   SIGNAL — design system for zeerikraza.com
 
-   Only 400/500/600/700 are requested: those are the four the site actually uses
-   (body plus font-medium / font-semibold / font-bold). ~88 KB for all four.
+   Direction: technical editorial. A near-black (or paper-white) ground, flat
+   1px-bordered surfaces, one saturated accent used as a *signal* rather than as
+   decoration, and typography doing the heavy lifting — oversized Satoshi display
+   against JetBrains Mono metadata.
 
-   No monospace is loaded. Nothing in the app renders in one — no <code>, <pre>,
-   or font-mono anywhere in the components — so importing a mono family was
-   downloading a font to style nothing. The code/pre rule below falls back to the
-   system mono stack if that ever changes. */
-@import url("https://api.fontshare.com/v2/css?f%5B%5D=general-sans@400,500,600,700&display=swap");
+   What this replaces, and why:
+   - Amber/navy with gradient text, glow shadows, 3D tilt, floating orbs. Every
+     one of those devices is applied per-component, so nothing read as a system;
+     the page looked assembled rather than designed.
+   - Surfaces now separate by border and ground colour, not by shadow. There is
+     exactly one elevation.
+   - Colour is monochrome + lime. No per-card hues, no rainbow category
+     gradients — a Salesforce architecture portfolio should look engineered.
+
+   Typefaces:
+   - Satoshi (Indian Type Foundry, Fontshare) 400/500/700/900. The 900 is the
+     reason: the hero name needs a real Black weight, and General Sans tops out
+     at 700 which reads soft at 9rem.
+   - JetBrains Mono 400/500 for eyebrows, indices, chips, and tabular figures.
+     Every label that is *metadata* rather than prose is set in it, which is what
+     makes the page read as technical without any skeuomorphic terminal styling.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+@import url("https://api.fontshare.com/v2/css?f%5B%5D=satoshi@400,500,700,900&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap");
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* Zeerik Raza Portfolio Design System - Premium Theme */
-
 @layer base {
+  /* ── LIGHT — ink on paper ──
+     Lime cannot be text in light mode (#C3EE3D on white is 1.5:1), so the accent
+     splits in two here: `--primary` is a deepened olive-lime that passes 4.5:1
+     for text and borders, while `--signal` stays the bright lime and is only ever
+     used as a *fill* carrying dark ink. Both modes expose both tokens, so a
+     component never has to know which mode it is in. */
   :root {
-    /* ── LIGHT THEME — amber on warm-neutral ──
-       Amber is the hard direction in light mode: #F59E0B on white is only 2.14:1,
-       nowhere near the 4.5:1 text minimum. So light mode uses a deepened amber
-       (#B45309, 5.02:1 on white) and carries white text on filled buttons.
-       The ground is also pulled down to 94% lightness — against a 98% ground,
-       white cards separated by just 1.04:1 and the whole page read as flat. */
-    --background: 220 16% 94%;
-    --background-secondary: 220 16% 91%;
-    --background-tertiary: 220 16% 88%;
-    --foreground: 215 25% 20%;
+    --background: 60 9% 95%;
+    --background-secondary: 60 8% 91%;
+    --background-tertiary: 60 7% 87%;
+    --foreground: 225 14% 11%;
 
     --card: 0 0% 100%;
-    --card-foreground: 215 25% 20%;
-    --card-glow: 26 90% 37%;
+    --card-foreground: 225 14% 11%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 215 25% 20%;
+    --popover-foreground: 225 14% 11%;
 
-    --primary: 26 90% 37%;
+    /* 5.2:1 on paper, and white ink on it is 5.8:1 — safe both ways */
+    --primary: 78 65% 25%;
     --primary-foreground: 0 0% 100%;
-    --primary-glow: 32 95% 44%;
 
-    --secondary: 220 16% 91%;
-    --secondary-foreground: 215 25% 20%;
-
-    --muted: 220 16% 90%;
-    --muted-foreground: 215 15% 42%;
-
-    --accent: 32 95% 44%;
+    --accent: 78 58% 31%;
     --accent-foreground: 0 0% 100%;
-    --accent-glow: 38 92% 50%;
 
-    --destructive: 0 84.2% 60.2%;
+    /* The bright lime. Fill only — always pair with --signal-foreground. */
+    --signal: 73 88% 58%;
+    --signal-foreground: 70 35% 8%;
+
+    --secondary: 60 8% 90%;
+    --secondary-foreground: 225 14% 11%;
+
+    --muted: 60 8% 89%;
+    --muted-foreground: 225 7% 38%;
+
+    --destructive: 4 74% 44%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 220 16% 82%;
-    --input: 220 16% 86%;
-    --ring: 26 90% 37%;
+    --border: 60 6% 83%;
+    --input: 60 6% 80%;
+    --ring: 78 65% 25%;
 
-    --radius: 0.5rem;
+    /* Flat by design: 4px, not 12px. Squarer corners read as instrument panels
+       rather than as app cards, and they hold the mono labels better. */
+    --radius: 0.25rem;
 
-    /* Gradients — amber into gold. Monochrome by design: a two-hue gradient
-       would reintroduce the sky blue this palette is replacing. */
-    --gradient-hero: linear-gradient(
-      135deg,
-      #ffffff 0%,
-      #fdf6e9 50%,
-      #fbeccb 100%
-    );
-    --gradient-primary: linear-gradient(
-      135deg,
-      #b45309 0%,
-      #d97706 50%,
-      #f59e0b 100%
-    );
-    --gradient-accent: linear-gradient(
-      135deg,
-      #d97706 0%,
-      #b45309 50%,
-      #92400e 100%
-    );
-    --gradient-glow: linear-gradient(
-      135deg,
-      #fbbf24 0%,
-      #f59e0b 50%,
-      #d97706 100%
-    );
-    --gradient-neon: linear-gradient(
-      135deg,
-      #b45309 0%,
-      #f59e0b 100%
-    );
-    --gradient-mesh: linear-gradient(
-      135deg,
-      rgba(245, 158, 11, 0.1) 0%,
-      rgba(217, 119, 6, 0.1) 50%,
-      rgba(180, 83, 9, 0.1) 100%
-    );
-
-    /* Minimal Effects */
-    --glass-bg: rgba(255, 255, 255, 0.9);
-    --glass-bg-light: rgba(255, 255, 255, 0.95);
-    --glass-border: rgba(180, 83, 9, 0.15);
-    --glass-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
-    --glass-shadow-lg: 0 4px 12px rgba(0, 0, 0, 0.08);
-
-    /* Neumorphism */
-    --neu-light: rgba(255, 255, 255, 0.1);
-    --neu-dark: rgba(0, 0, 0, 0.3);
-
-    /* Animations */
-    --transition-smooth: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
-    --transition-bounce: all 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
-    --transition-spring: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    /* Ambient grid density. Light mode wants a wider, fainter grid — the same
+       spacing that reads as texture on black reads as graph paper on white. */
+    --grid-size: 80px;
+    --grid-line: 60 6% 83%;
+    --grid-alpha: 0.7;
   }
 
-  /* ── DARK THEME (the default) — amber on navy ──
-     Two things changed here beyond the hue:
-
-     1. Surface separation. `card` went 11% -> 16% and `border` 20% -> 32%. At the
-        old values a card sat 1.08:1 against the ground and its border 1.45:1 —
-        the panels were effectively invisible and the page read as flat no matter
-        what the accent was. Now 1.24:1 and 2.26:1.
-
-     2. `primary-foreground` is dark, not white. White on #F59E0B is 2.14:1 and
-        illegible; the near-black ground colour on amber is 8.87:1. Any filled
-        amber control must carry dark ink. */
+  /* ── DARK (the default) — lime on carbon ── */
   .dark {
-    --background: 222 30% 7%;
-    --background-secondary: 222 26% 11%;
-    --background-tertiary: 222 24% 14%;
-    --foreground: 210 20% 92%;
+    --background: 225 12% 6%;
+    --background-secondary: 225 11% 9%;
+    --background-tertiary: 225 10% 12%;
+    --foreground: 60 6% 95%;
 
-    --card: 220 26% 16%;
-    --card-foreground: 210 20% 92%;
-    --card-glow: 38 92% 50%;
+    --card: 225 9% 10%;
+    --card-foreground: 60 6% 95%;
 
-    --popover: 220 26% 16%;
-    --popover-foreground: 210 20% 92%;
+    --popover: 225 9% 11%;
+    --popover-foreground: 60 6% 95%;
 
-    --primary: 38 92% 50%;
-    --primary-foreground: 222 30% 7%;
-    --primary-glow: 43 96% 56%;
+    /* 13:1 on the ground; filled controls carry near-black ink, never white */
+    --primary: 73 85% 60%;
+    --primary-foreground: 70 35% 7%;
 
-    --secondary: 220 22% 24%;
-    --secondary-foreground: 210 20% 92%;
+    --accent: 68 90% 72%;
+    --accent-foreground: 70 35% 7%;
 
-    --muted: 220 22% 22%;
-    --muted-foreground: 215 16% 70%;
+    --signal: 73 85% 60%;
+    --signal-foreground: 70 35% 7%;
 
-    --accent: 43 96% 56%;
-    --accent-foreground: 222 30% 7%;
-    --accent-glow: 48 96% 65%;
+    --secondary: 225 8% 16%;
+    --secondary-foreground: 60 6% 95%;
 
-    --destructive: 0 72% 55%;
+    --muted: 225 8% 15%;
+    --muted-foreground: 225 7% 66%;
+
+    --destructive: 4 80% 58%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 216 20% 32%;
-    --input: 216 20% 32%;
-    --ring: 38 92% 50%;
+    /* 24%, not 20% — at 20% a border on a 10% card is under 1.5:1 and the panels
+       dissolve into the ground, which is what made the previous build read flat */
+    --border: 225 8% 24%;
+    --input: 225 8% 26%;
+    --ring: 73 85% 60%;
 
-    --glass-bg: rgba(23, 29, 42, 0.7);
-    --glass-bg-light: rgba(23, 29, 42, 0.6);
-    --glass-border: rgba(245, 158, 11, 0.18);
-    --glass-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
-    --glass-shadow-lg: 0 4px 12px rgba(0, 0, 0, 0.5);
-
-    --gradient-hero: linear-gradient(135deg, #0b1220 0%, #0e1626 50%, #0b1a2a 100%);
+    --grid-line: 225 8% 24%;
+    --grid-alpha: 0.55;
   }
 }
 
@@ -178,74 +136,59 @@
 
   html {
     scroll-behavior: smooth;
+    /* The navbar is fixed and 61px tall; without this, #anchor jumps park the
+       section heading underneath it. */
+    scroll-padding-top: 5.5rem;
   }
 
   body {
-    @apply text-foreground;
-    background: hsl(var(--background));
+    @apply bg-background text-foreground font-sans;
     position: relative;
     overflow-x: hidden;
-    font-family: "General Sans", -apple-system, BlinkMacSystemFont, "Segoe UI",
-      Roboto, sans-serif;
     font-weight: 400;
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
-  /* Ambient ground.
-     Was two blurred radial gradients — the same soft-orb device that made the
-     page look generated. Replaced with a fine engineering grid: structural rather
-     than atmospheric, and it reinforces the architecture-diagram idea instead of
-     competing with it. */
+  /* Ambient ground: a fine engineering grid, fixed so it doesn't scroll with the
+     content. Structural rather than atmospheric — it reinforces the architecture
+     -diagram idea the site is built around instead of competing with it. */
   body::before {
     content: "";
     position: fixed;
     inset: 0;
     z-index: -1;
-    background-color: hsl(var(--background));
     background-image:
-      linear-gradient(
-        to right,
-        hsl(var(--border) / 0.32) 1px,
-        transparent 1px
-      ),
-      linear-gradient(
-        to bottom,
-        hsl(var(--border) / 0.32) 1px,
-        transparent 1px
-      );
-    background-size: 64px 64px;
+      linear-gradient(to right, hsl(var(--grid-line) / var(--grid-alpha)) 1px, transparent 1px),
+      linear-gradient(to bottom, hsl(var(--grid-line) / var(--grid-alpha)) 1px, transparent 1px);
+    background-size: var(--grid-size) var(--grid-size);
+    /* Fade the grid out toward the bottom of the viewport so it never fights
+       body copy at the point where the eye is actually reading */
+    mask-image: radial-gradient(ellipse 120% 80% at 50% 0%, #000 30%, transparent 100%);
+    -webkit-mask-image: radial-gradient(ellipse 120% 80% at 50% 0%, #000 30%, transparent 100%);
     pointer-events: none;
   }
 
-  /* Premium Typography */
   h1,
   h2,
   h3,
   h4,
   h5,
   h6 {
-    font-family: "General Sans", sans-serif;
+    @apply font-sans;
     font-weight: 700;
-    line-height: 1.2;
-    /* General Sans is already tightly spaced by default, so it takes less
-       negative tracking than Inter (-0.02em) or Plex (-0.015em) before the
-       letters start colliding at display sizes. */
-    letter-spacing: -0.01em;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
   }
 
-  /* No mono webfont is loaded — see the note at the top of this file. System
-     stack only, so it costs nothing unless something starts using it. */
   code,
   pre {
-    font-family: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas,
-      monospace;
+    @apply font-mono;
   }
 
-  /* Minimal Custom Scrollbar */
   ::-webkit-scrollbar {
-    width: 8px;
+    width: 10px;
   }
 
   ::-webkit-scrollbar-track {
@@ -253,498 +196,195 @@
   }
 
   ::-webkit-scrollbar-thumb {
-    background: hsl(var(--primary) / 0.4);
-    border-radius: 4px;
-    transition: all 0.3s ease;
+    background: hsl(var(--border));
+    border: 3px solid hsl(var(--background-secondary));
+    border-radius: 99px;
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background: hsl(var(--primary) / 0.6);
+    background: hsl(var(--primary) / 0.7);
   }
 
-  /* Clean Selection */
   ::selection {
-    background: hsl(var(--primary) / 0.2);
-    color: hsl(var(--foreground));
+    background: hsl(var(--signal));
+    color: hsl(var(--signal-foreground));
   }
 
-  ::-moz-selection {
-    background: hsl(var(--primary) / 0.2);
-    color: hsl(var(--foreground));
-  }
-
-  /* Focus States */
   *:focus-visible {
     outline: 2px solid hsl(var(--primary));
     outline-offset: 2px;
-    border-radius: 4px;
+    border-radius: 2px;
   }
 }
 
 @layer components {
-  /* Minimalist Cards */
-  .ai-card {
+  /* ─────────────────────────────────────────────────────────────────
+     TYPE PRIMITIVES
+     ───────────────────────────────────────────────────────────────── */
+
+  /* Section eyebrow / metadata label. Mono, caps, wide-tracked. This one class
+     is what makes unrelated sections read as one system. */
+  .eyebrow {
+    @apply font-mono text-[10px] md:text-[11px] font-medium uppercase tracking-[0.22em];
+  }
+
+  /* Display type for the hero and section titles */
+  .display {
+    font-weight: 900;
+    letter-spacing: -0.045em;
+    line-height: 0.88;
+    text-transform: uppercase;
+  }
+
+  /* Accenting a run of text is `text-primary`, not a class of its own.
+     `--primary` already resolves per mode — lime on carbon, deepened olive-lime
+     on paper — and there must NOT be a `.text-signal` component class here: the
+     `signal` colour in tailwind.config generates a `text-signal` *utility*, the
+     utilities layer wins over components, and the two silently disagreed in
+     light mode (bright lime text on paper, 1.5:1). `bg-signal` /
+     `text-signal-foreground` are the intended uses of that token — a fill with
+     its own ink. */
+
+  /* Numerals that need to line up in a column */
+  .tnum {
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum";
+  }
+
+  /* ─────────────────────────────────────────────────────────────────
+     SURFACES
+     ───────────────────────────────────────────────────────────────── */
+
+  /* The only surface. One elevation, no shadow — separation comes from the
+     border and the ground. */
+  .panel {
+    @apply relative bg-card border border-border rounded;
+    transition: border-color 0.25s ease, background-color 0.25s ease;
+  }
+
+  .panel-interactive {
+    @apply relative bg-card border border-border rounded;
+    transition: border-color 0.25s ease, background-color 0.25s ease;
+  }
+
+  .panel-interactive:hover {
+    border-color: hsl(var(--primary) / 0.55);
     background: hsl(var(--card));
-    border: 1px solid hsl(var(--border));
-    border-radius: 12px;
-    padding: 2rem;
-    position: relative;
-    overflow: hidden;
-    transition: all 0.3s ease;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
   }
 
-  .ai-card::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: linear-gradient(
-      135deg,
-      rgba(251, 191, 36, 0.03) 0%,
-      transparent 100%
-    );
-    border-radius: 12px;
-    opacity: 0;
-    transition: all 0.3s ease;
+  /* Full-bleed hairline used to divide bands of the page */
+  .rule {
+    @apply h-px w-full bg-border;
   }
 
-  .ai-card:hover::before {
-    opacity: 1;
-  }
+  /* ─────────────────────────────────────────────────────────────────
+     CONTROLS
+     ───────────────────────────────────────────────────────────────── */
 
-  .ai-card:hover {
-    transform: translateY(-4px);
-    border-color: hsl(var(--primary) / 0.3);
-    box-shadow: 0 8px 24px rgba(245, 158, 11, 0.12),
-      0 4px 8px rgba(0, 0, 0, 0.04);
-  }
-
-  /* Minimalist Navbar */
-  .navbar-pill {
-    background: rgba(255, 255, 255, 0.95);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border: 1px solid hsl(var(--border));
-    border-radius: 50px;
-    padding: 0.75rem 2rem;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
-    transition: all 0.3s ease;
-  }
-
-  .navbar-pill:hover {
-    background: hsl(var(--card));
-    border-color: hsl(var(--primary) / 0.3);
-    box-shadow: 0 4px 16px rgba(245, 158, 11, 0.12);
-  }
-
-  /* Minimalist Skill Cards */
-  .skill-card {
-    background: hsl(var(--card));
-    border: 1px solid hsl(var(--border));
-    border-radius: 12px;
-    padding: 1.5rem;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 1rem;
-    position: relative;
-    transition: all 0.3s ease;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
-  }
-
-  .skill-card:hover {
-    transform: translateY(-6px);
-    border-color: hsl(var(--primary) / 0.3);
-    box-shadow: 0 8px 20px rgba(245, 158, 11, 0.1),
-      0 4px 8px rgba(0, 0, 0, 0.04);
-  }
-
-  .skill-card::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: linear-gradient(
-      135deg,
-      rgba(251, 191, 36, 0.04) 0%,
-      transparent 100%
-    );
-    border-radius: 12px;
-    opacity: 0;
-    transition: all 0.3s ease;
-  }
-
-  .skill-card:hover::before {
-    opacity: 1;
-  }
-
-  /* Minimalist Project Cards */
-  .project-card {
-    background: hsl(var(--card));
-    border: 1px solid hsl(var(--border));
-    border-radius: 12px;
-    padding: 2rem;
-    height: 100%;
-    position: relative;
-    overflow: hidden;
-    transition: all 0.3s ease;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
-  }
-
-  .project-card::after {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: -100%;
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(
-      90deg,
-      transparent,
-      rgba(251, 191, 36, 0.08),
-      transparent
-    );
-    transition: left 0.6s ease;
-  }
-
-  .project-card:hover::after {
-    left: 100%;
-  }
-
-  .project-card:hover {
-    transform: translateY(-4px);
-    border-color: hsl(var(--primary) / 0.3);
-    box-shadow: 0 8px 24px rgba(245, 158, 11, 0.12),
-      0 4px 8px rgba(0, 0, 0, 0.04);
-  }
-
-  /* Minimalist Experience Cards */
-  .experience-card {
-    background: hsl(var(--card));
-    border: 1px solid hsl(var(--border));
-    border-radius: 12px;
-    padding: 2rem;
-    position: relative;
-    overflow: hidden;
-    transition: all 0.3s ease;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
-  }
-
-  .experience-card:hover {
-    transform: translateY(-4px);
-    border-color: hsl(var(--primary) / 0.3);
-    box-shadow: 0 8px 24px rgba(245, 158, 11, 0.12),
-      0 4px 8px rgba(0, 0, 0, 0.04);
-  }
-
-  /* Minimalist Buttons */
-  .btn-3d {
-    position: relative;
+  .btn-signal {
+    @apply inline-flex items-center justify-center gap-2 rounded font-medium;
+    @apply text-sm px-5 h-11 whitespace-nowrap;
     background: hsl(var(--primary));
-    border: 1px solid hsl(var(--primary));
-    border-radius: 8px;
-    padding: 0.875rem 1.75rem;
-    font-weight: 600;
-    color: white;
-    overflow: hidden;
-    transition: all 0.3s ease;
-    box-shadow: 0 2px 8px rgba(245, 158, 11, 0.2);
+    color: hsl(var(--primary-foreground));
+    transition: transform 0.15s ease, filter 0.2s ease;
   }
 
-  .btn-3d::before {
-    content: "";
-    position: absolute;
-    top: 0;
-    left: -100%;
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(
-      90deg,
-      transparent,
-      rgba(255, 255, 255, 0.2),
-      transparent
-    );
-    transition: left 0.5s ease;
+  .btn-signal:hover {
+    filter: brightness(1.08);
+    transform: translateY(-1px);
   }
 
-  .btn-3d:hover::before {
-    left: 100%;
-  }
-
-  .btn-3d:hover {
-    transform: translateY(-2px);
-    background: hsl(var(--primary) / 0.9);
-    box-shadow: 0 4px 16px rgba(245, 158, 11, 0.3);
-  }
-
-  .btn-3d:active {
+  .btn-signal:active {
     transform: translateY(0);
-    box-shadow: 0 1px 4px rgba(245, 158, 11, 0.2);
   }
 
-  
-
-  /* Minimal Background */
-  .ai-bg {
-    background: transparent;
-    position: relative;
+  .btn-outline {
+    @apply inline-flex items-center justify-center gap-2 rounded font-medium;
+    @apply text-sm px-5 h-11 whitespace-nowrap border border-border bg-transparent;
+    color: hsl(var(--foreground));
+    transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.15s ease;
   }
 
-  /* Enhanced Floating Animation */
-  .float {
-    animation: float 6s ease-in-out infinite;
+  .btn-outline:hover {
+    border-color: hsl(var(--primary) / 0.6);
+    background: hsl(var(--primary) / 0.06);
+    transform: translateY(-1px);
   }
 
-  @keyframes float {
-    0%,
-    100% {
-      transform: translateY(0px) rotate(0deg);
-    }
-    25% {
-      transform: translateY(-10px) rotate(1deg);
-    }
-    50% {
-      transform: translateY(-20px) rotate(0deg);
-    }
-    75% {
-      transform: translateY(-10px) rotate(-1deg);
-    }
+  /* Mono metadata pill. Squared, hairline, no fill — used for protocols, tech
+     stacks, clients, and dates. */
+  .chip {
+    @apply inline-flex items-center gap-1.5 font-mono text-[10px] md:text-[11px] uppercase tracking-[0.12em];
+    @apply px-2 py-1 rounded-sm border border-border text-muted-foreground;
+    transition: border-color 0.2s ease, color 0.2s ease;
   }
 
-  
+  /* ─────────────────────────────────────────────────────────────────
+     MOTION
+     ───────────────────────────────────────────────────────────────── */
 
-  /* Section Separators */
-  .section-separator {
-    position: relative;
-    height: 1px;
-    background: linear-gradient(
-      90deg,
-      transparent 0%,
-      hsl(var(--border)) 20%,
-      hsl(var(--primary) / 0.3) 50%,
-      hsl(var(--border)) 80%,
-      transparent 100%
-    );
-    margin: 4rem 0;
-  }
-
-  .section-separator::before {
-    content: "";
-    position: absolute;
-    top: -2px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 4px;
-    height: 4px;
+  /* Live-status dot. Two elements: a solid core and an expanding ring. */
+  .pulse-dot {
+    @apply relative inline-block w-1.5 h-1.5 rounded-full;
     background: hsl(var(--primary));
-    border-radius: 50%;
-    box-shadow: 0 0 10px hsl(var(--primary) / 0.5);
   }
 
-  /* Minimal Hover Effects */
-  .hover-lift {
-    transition: all 0.3s ease;
+  .pulse-dot::after {
+    content: "";
+    @apply absolute inset-0 rounded-full;
+    background: hsl(var(--primary));
+    animation: pulseRing 2.2s ease-out infinite;
   }
 
-  .hover-lift:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 8px 24px rgba(245, 158, 11, 0.12),
-      0 4px 8px rgba(0, 0, 0, 0.04);
-  }
-
-  .hover-glow {
-    transition: all 0.3s ease;
-  }
-
-  .hover-glow:hover {
-    box-shadow: 0 4px 16px rgba(245, 158, 11, 0.15);
-    border-color: hsl(var(--primary) / 0.3);
-  }
-
-  /* Premium Text Effects */
-  .text-shimmer {
-    background: var(--gradient-neon);
-    background-size: 200% 100%;
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-    animation: shimmer 3s ease-in-out infinite;
-  }
-
-  @keyframes shimmer {
+  @keyframes pulseRing {
     0% {
-      background-position: -200% 0;
+      transform: scale(1);
+      opacity: 0.55;
     }
+    80%,
     100% {
-      background-position: 200% 0;
+      transform: scale(3.4);
+      opacity: 0;
     }
   }
 
-  /* Animated Gradient for Name */
-  .animate-gradient {
-    background-size: 200% 200%;
-    animation: gradientShift 8s ease infinite;
+  /* Infinite ticker. The track holds the item list twice and translates by
+     exactly -50%, so the seam lands on an identical copy and never shows. */
+  .ticker-track {
+    display: flex;
+    width: max-content;
+    animation: ticker 42s linear infinite;
   }
 
-  @keyframes gradientShift {
-    0%, 100% {
-      background-position: 0% 50%;
+  @keyframes ticker {
+    from {
+      transform: translateX(0);
     }
-    25% {
-      background-position: 100% 50%;
-    }
-    50% {
-      background-position: 100% 100%;
-    }
-    75% {
-      background-position: 0% 100%;
-    }
-  }
-
-  
-
-  /* Responsive Optimizations */
-  @media (max-width: 768px) {
-    .ai-card {
-      padding: 1.5rem;
-      border-radius: 16px;
-    }
-
-    .skill-card {
-      padding: 1rem;
-    }
-
-    .project-card {
-      padding: 1.5rem;
-    }
-
-    .navbar-pill {
-      padding: 0.5rem 1.5rem;
-    }
-
-    .btn-3d {
-      padding: 0.75rem 1.5rem;
-    }
-  }
-
-  @media (max-width: 480px) {
-    .ai-card {
-      padding: 1rem;
-      border-radius: 12px;
-    }
-
-    .skill-card {
-      padding: 0.75rem;
-    }
-
-    .project-card {
-      padding: 1rem;
-    }
-
-    .navbar-pill {
-      padding: 0.5rem 1rem;
-      margin: 0 0.5rem;
-    }
-
-    /* Mobile navbar improvements */
-    .navbar-pill {
-      min-width: auto;
-      width: 100%;
-      max-width: calc(100vw - 2rem);
-    }
-
-    /* Better touch targets for mobile */
-    button {
-      min-height: 44px;
-      min-width: 44px;
-    }
-
-    /* Mobile menu improvements */
-    .mobile-menu-item {
-      min-height: 48px;
-      display: flex;
-      align-items: center;
-    }
-
-    .btn-3d {
-      padding: 0.5rem 1rem;
-      font-size: 0.875rem;
-    }
-  }
-
-  /* Performance Optimizations */
-  .ai-card,
-  .skill-card,
-  .project-card,
-  .experience-card {
-    will-change: transform, box-shadow;
-  }
-
-  /* Reduced Motion Support
-     This covers CSS-declared animations and transitions only. Framer Motion drives
-     its animations as inline styles from JS, so it is unaffected by anything here —
-     that side is handled by MotionConfig reducedMotion="user" in App.tsx and by the
-     useParallax / useReducedMotion guards in the components. Both halves are needed. */
-  @media (prefers-reduced-motion: reduce) {
-    *,
-    *::before,
-    *::after {
-      animation-duration: 0.01ms !important;
-      animation-iteration-count: 1 !important;
-      transition-duration: 0.01ms !important;
-    }
-  }
-
-  /* High Contrast Mode Support */
-  @media (prefers-contrast: high) {
-    .ai-card,
-    .skill-card,
-    .project-card,
-    .experience-card {
-      border-width: 2px;
-      border-color: hsl(var(--foreground));
-    }
-
-    .text-shimmer {
-      -webkit-text-fill-color: hsl(var(--foreground));
-      color: hsl(var(--foreground));
+    to {
+      transform: translateX(-50%);
     }
   }
 
   /* Integration diagram — a data pulse travelling along a connector.
      The paths carry pathLength="100", so these are normalised units, not user
-     units: a 3-long dash in a 100-long period means exactly one dash on the wire
-     at a time and a full traverse per cycle with no dead gap — identical speed on
-     every connector regardless of its real length.
-     Counting the offset down moves the dash from the external system to the hub.
-     Not GPU-composited (stroke-dashoffset repaints), but seven short paths is
-     cheap. The pulse is omitted outright under reduced motion by
-     IntegrationFlowSection rather than relying on the global override. */
-  /* The pulse carries the direction itself — no separate arrows or chevrons.
-     Instead of one uniform dash, the pattern is four dashes of increasing length
-     (1, 2, 3, 5) separated by short gaps, then one long gap that fills the rest of
-     the 100-unit normalised path. That reads as a comet: a broad head with a
-     tapering trail behind it, so which way it travels is legible from a single
-     frame rather than only from watching it move.
+     units: the dash pattern below sums to 100, meaning exactly one comet is on
+     the wire at a time and every connector runs at an identical speed regardless
+     of its real length.
 
-     Dash order matters. Counting the offset down moves the pattern forward along
-     the path, and the element at the highest path position leads — so the head
-     (5) has to be the LAST dash in a forward comet. */
+     The pulse carries direction itself — no arrowheads. Four dashes of
+     increasing length (1, 2, 3, 5) then one long gap reads as a comet: broad
+     head, tapering trail, legible from a single frame rather than only from
+     watching it move. Counting the offset down moves the pattern forward, so the
+     head (5) must be the LAST dash in a forward comet. */
   .flow-pulse {
     stroke-dasharray: 1 3 2 3 3 3 5 80;
     animation: flowPulse 2.8s linear infinite;
   }
 
-  /* Hub -> system. `reverse` counts the offset up instead, which moves the pattern
-     backwards, so now the FIRST dash leads and the taper has to be mirrored.
-     Two-way links render both this and .flow-pulse at once: opposing traffic on
-     the same wire, which reads as a sync far more directly than one pulse
-     bouncing back and forth did. */
+  /* Hub -> system. `reverse` counts the offset up, which moves the pattern
+     backwards, so the FIRST dash now leads and the taper is mirrored. Two-way
+     links render both at once: opposing traffic on one wire, which reads as a
+     sync far more directly than a single pulse bouncing back and forth. */
   .flow-pulse-rev {
     stroke-dasharray: 5 3 3 3 2 3 1 80;
     animation-direction: reverse;
@@ -758,31 +398,62 @@
       stroke-dashoffset: 0;
     }
   }
+}
 
-  /* Reduced motion keeps the comets but parks them mid-wire. The taper is the
-     only thing indicating direction now, so suppressing them entirely — as the
-     earlier version did — would drop that information rather than just the
-     movement. The global override in this file would otherwise snap them to
-     offset 0 and bunch them against the node. */
-  @media (prefers-reduced-motion: reduce) {
-    .flow-pulse,
-    .flow-pulse-rev {
-      animation: none !important;
-      stroke-dashoffset: 42;
-    }
+@layer utilities {
+  /* Hairline column guides, used behind the hero. Purely structural. */
+  .bg-guides {
+    background-image: linear-gradient(
+      to right,
+      hsl(var(--border) / 0.55) 1px,
+      transparent 1px
+    );
+    background-size: 25% 100%;
+  }
+}
+
+/* ═══ REDUCED MOTION ═══
+   This covers CSS-declared animation only. Framer Motion writes inline styles
+   from JS and is unaffected by anything here — that half is handled by
+   MotionConfig reducedMotion="user" in App.tsx plus the useParallax /
+   useReducedMotion guards in the components. Both halves are required. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
   }
 
-  /* Frosted glass surface (used by contact card) */
-  .glass {
-    background: hsl(var(--card) / 0.7);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 
-  /* Navbar pill adapts to theme (base value is hardcoded light) */
-  .dark .navbar-pill {
-    background: hsl(var(--card) / 0.8);
-    border-color: hsl(var(--border));
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+  /* The blanket rule above would fast-forward the ticker to its end state and
+     park it mid-seam, and it would snap the flow comets to offset 0 where they
+     bunch against the hub. Both need explicit resting positions instead.
+     The comets keep their taper — that is what encodes direction, so dropping
+     them entirely would remove information rather than just movement. */
+  .ticker-track {
+    animation: none !important;
+    transform: none !important;
+  }
+
+  .flow-pulse,
+  .flow-pulse-rev {
+    animation: none !important;
+    stroke-dashoffset: 42;
+  }
+
+  .pulse-dot::after {
+    display: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .panel,
+  .chip {
+    border-color: hsl(var(--foreground) / 0.6);
   }
 }

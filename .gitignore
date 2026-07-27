@@ -24,3 +24,6 @@ dist-ssr
 *.sw?
 Projects_Images/
 bun.lockb
+
+# Claude Code skills (installed locally, not part of the site)
+.claude/skills/

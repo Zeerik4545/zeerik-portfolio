@@ -10,72 +10,41 @@ import { CertificatesSection } from "@/components/portfolio/CertificatesSection"
 import { ContactSection } from "@/components/portfolio/ContactSection";
 import { Footer } from "@/components/portfolio/Footer";
 import { ScrollProgress } from "@/components/portfolio/ScrollProgress";
-import { SectionSeparatorEnhanced } from "@/components/ui/section-separator-enhanced";
-import { RevealAnimation } from "@/components/portfolio/RevealAnimation";
 
+/**
+ * Section order is an argument, not a list of chapters:
+ *
+ *   hero      — who, in one look
+ *   impact    — the numbers, immediately, before any prose earns the right to ask
+ *   about     — how the work is done
+ *   experience/skills — the credentials behind it
+ *   projects  — named clients
+ *   systems   — the integration topology, once those client names are familiar
+ *   credentials/contact — the close
+ *
+ * Every band owns its own top hairline and vertical rhythm, so there are no
+ * separator components between them. The previous build put an animated
+ * three-dot divider between each pair of sections, which added 24rem of nothing
+ * to the page and read as filler.
+ */
 const Index = () => {
   return (
     <div className="min-h-screen bg-background">
-      {/* Scroll Progress Indicator */}
       <ScrollProgress />
-
-      {/* Navigation */}
       <Navbar />
 
-      {/* Hero Section with Parallax */}
-      <HeroSectionNew />
-
-      {/* Outcome metrics — placed immediately after the hero so the strongest
-          proof is the first thing below the fold */}
-      <ImpactSection />
-
-      {/* About Section with Reveal Animation */}
-      <RevealAnimation>
+      <main>
+        <HeroSectionNew />
+        <ImpactSection />
         <AboutSection />
-      </RevealAnimation>
-
-      <SectionSeparatorEnhanced />
-
-      {/* Experience Section with Reveal Animation */}
-      <RevealAnimation>
         <ExperienceSection />
-      </RevealAnimation>
-
-      <SectionSeparatorEnhanced />
-
-      {/* Skills Section with Reveal Animation */}
-      <RevealAnimation>
         <SkillsSection />
-      </RevealAnimation>
-
-      <SectionSeparatorEnhanced />
-
-      {/* Projects Section with Reveal Animation */}
-      <RevealAnimation>
         <ProjectsSection />
-      </RevealAnimation>
-
-      <SectionSeparatorEnhanced />
-
-      {/* Integration topology — sits after Projects so the client names in the
-          diagram are already familiar by the time it's read */}
-      <IntegrationFlowSection />
-
-      <SectionSeparatorEnhanced />
-
-      {/* Certificates Section with Reveal Animation */}
-      <RevealAnimation>
+        <IntegrationFlowSection />
         <CertificatesSection />
-      </RevealAnimation>
-
-      <SectionSeparatorEnhanced />
-
-      {/* Contact Section with Reveal Animation */}
-      <RevealAnimation>
         <ContactSection />
-      </RevealAnimation>
+      </main>
 
-      {/* Footer */}
       <Footer />
     </div>
   );

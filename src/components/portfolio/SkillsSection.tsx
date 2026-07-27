@@ -1,217 +1,165 @@
-import { motion, AnimatePresence, LayoutGroup } from 'framer-motion';
-import { useInView } from 'react-intersection-observer';
-import { useState } from 'react';
-import { Code, Layers, Workflow, Cloud, Plug, Database, Zap, FileCode, Users, GitBranch, Boxes, Headset } from 'lucide-react';
+import { motion, AnimatePresence, LayoutGroup } from "framer-motion";
+import { useState } from "react";
+import { SectionHeading } from "./SectionHeading";
 
-type CategoryKey = 'all' | 'development' | 'ui' | 'automation' | 'clouds' | 'integrations';
+/**
+ * Skills — a filterable index rather than a card wall.
+ *
+ * The old version had five category buttons, each with its own two-colour
+ * gradient tile (sky, blue, violet, cyan, amber), sitting next to a panel of 25
+ * icon chips. Six hues and 30 icons to communicate a list of technology names.
+ *
+ * Now the categories are a mono filter bar with live counts and the technologies
+ * are a bordered index. The only colour is the accent on the active filter, so
+ * what the eye lands on is what you can act on.
+ */
+
+const EXPO_OUT = [0.16, 1, 0.3, 1] as const;
+
+type CategoryKey = "all" | "development" | "ui" | "automation" | "clouds" | "integrations";
+
+const CATEGORIES: { id: CategoryKey; title: string }[] = [
+  { id: "all", title: "All" },
+  { id: "development", title: "Development" },
+  { id: "ui", title: "UI" },
+  { id: "automation", title: "Automation" },
+  { id: "clouds", title: "Clouds" },
+  { id: "integrations", title: "Integrations" },
+];
+
+const CATEGORY_LABEL: Record<Exclude<CategoryKey, "all">, string> = {
+  development: "Dev",
+  ui: "UI",
+  automation: "Auto",
+  clouds: "Cloud",
+  integrations: "Integr",
+};
+
+interface Tech {
+  name: string;
+  category: Exclude<CategoryKey, "all">;
+}
+
+const TECHNOLOGIES: Tech[] = [
+  { name: "Apex", category: "development" },
+  { name: "SOQL / SOSL", category: "development" },
+  { name: "Triggers", category: "development" },
+  { name: "Batch Apex", category: "development" },
+  { name: "LWC", category: "ui" },
+  { name: "Aura", category: "ui" },
+  { name: "Visualforce", category: "ui" },
+  { name: "Flows", category: "automation" },
+  { name: "Process Builder", category: "automation" },
+  { name: "Workflow Rules", category: "automation" },
+  { name: "Email Templates", category: "automation" },
+  { name: "Sales Cloud", category: "clouds" },
+  { name: "Service Cloud", category: "clouds" },
+  { name: "Experience Cloud", category: "clouds" },
+  { name: "REST APIs", category: "integrations" },
+  { name: "SOAP APIs", category: "integrations" },
+  { name: "Platform Events", category: "integrations" },
+  { name: "HubSpot", category: "integrations" },
+  { name: "Zapier", category: "integrations" },
+  { name: "Formstack", category: "integrations" },
+  { name: "Outreach", category: "integrations" },
+  { name: "Gong", category: "integrations" },
+  { name: "Zendesk", category: "integrations" },
+  { name: "JIRA", category: "integrations" },
+  { name: "Calendly", category: "integrations" },
+];
+
+const countFor = (id: CategoryKey) =>
+  id === "all" ? TECHNOLOGIES.length : TECHNOLOGIES.filter((t) => t.category === id).length;
 
 export const SkillsSection = () => {
-  const { ref, inView } = useInView({
-    threshold: 0.1,
-    triggerOnce: true,
-  });
+  const [selected, setSelected] = useState<CategoryKey>("all");
 
-  const [selectedCategory, setSelectedCategory] = useState<CategoryKey>('all');
-
-  const categories = [
-    {
-      id: 'development' as CategoryKey,
-      title: 'Development',
-      icon: Code,
-      gradient: 'from-sky-500 to-cyan-600',
-    },
-    {
-      id: 'ui' as CategoryKey,
-      title: 'UI & Components',
-      icon: Layers,
-      gradient: 'from-blue-500 to-indigo-600',
-    },
-    {
-      id: 'automation' as CategoryKey,
-      title: 'Automation',
-      icon: Workflow,
-      gradient: 'from-violet-500 to-purple-600',
-    },
-    {
-      id: 'clouds' as CategoryKey,
-      title: 'Salesforce Clouds',
-      icon: Cloud,
-      gradient: 'from-cyan-500 to-teal-600',
-    },
-    {
-      id: 'integrations' as CategoryKey,
-      title: 'Integrations',
-      icon: Plug,
-      gradient: 'from-amber-500 to-orange-600',
-    },
-  ];
-
-  const technologies = [
-    { name: 'Apex', icon: Code, categories: ['development'] },
-    { name: 'SOQL / SOSL', icon: Database, categories: ['development'] },
-    { name: 'Triggers', icon: Zap, categories: ['development'] },
-    { name: 'Batch Apex', icon: Layers, categories: ['development'] },
-    { name: 'LWC', icon: Boxes, categories: ['ui'] },
-    { name: 'Aura', icon: Boxes, categories: ['ui'] },
-    { name: 'Visualforce', icon: FileCode, categories: ['ui'] },
-    { name: 'Flows', icon: Workflow, categories: ['automation'] },
-    { name: 'Process Builder', icon: Workflow, categories: ['automation'] },
-    { name: 'Workflow Rules', icon: Workflow, categories: ['automation'] },
-    { name: 'Email Templates', icon: FileCode, categories: ['automation'] },
-    { name: 'Sales Cloud', icon: Cloud, categories: ['clouds'] },
-    { name: 'Service Cloud', icon: Headset, categories: ['clouds'] },
-    { name: 'Experience Cloud', icon: Users, categories: ['clouds'] },
-    { name: 'REST APIs', icon: Plug, categories: ['integrations'] },
-    { name: 'SOAP APIs', icon: Plug, categories: ['integrations'] },
-    { name: 'Platform Events', icon: Zap, categories: ['integrations'] },
-    { name: 'HubSpot', icon: Plug, categories: ['integrations'] },
-    { name: 'Zapier', icon: Plug, categories: ['integrations'] },
-    { name: 'Formstack', icon: Plug, categories: ['integrations'] },
-    { name: 'Outreach', icon: Plug, categories: ['integrations'] },
-    { name: 'Gong', icon: Plug, categories: ['integrations'] },
-    { name: 'Zendesk', icon: Plug, categories: ['integrations'] },
-    { name: 'JIRA', icon: GitBranch, categories: ['integrations'] },
-    { name: 'Calendly', icon: Plug, categories: ['integrations'] },
-  ];
-
-  const filteredTechnologies = selectedCategory === 'all'
-    ? technologies
-    : technologies.filter(tech => tech.categories.includes(selectedCategory));
-
-  const cardVariants = {
-    hidden: { opacity: 0, scale: 0.9 },
-    visible: { opacity: 1, scale: 1 },
-  };
+  const filtered =
+    selected === "all" ? TECHNOLOGIES : TECHNOLOGIES.filter((t) => t.category === selected);
 
   return (
-    <section id="skills" className="py-20 relative ai-bg overflow-hidden">
+    <section id="skills" className="relative border-b border-border scroll-mt-20">
+      <div className="max-w-[1320px] mx-auto px-5 md:px-8 py-20 md:py-28">
+        <SectionHeading
+          index="03"
+          label="Skills"
+          id="skills-heading"
+          meta={`${TECHNOLOGIES.length} technologies`}
+          title={
+            <>
+              The stack I <span className="text-primary">actually ship</span> in
+            </>
+          }
+          lead="Filter by discipline. Everything listed here has been used in production on a client org — not a course syllabus."
+          className="mb-12 md:mb-16"
+        />
 
-      <div className="container mx-auto px-4 md:px-6 relative z-10" ref={ref}>
-        <div className="max-w-7xl mx-auto">
-          {/* Header */}
-          <motion.div
-            initial={{ opacity: 0, y: 30 }}
-            animate={inView ? { opacity: 1, y: 0 } : { opacity: 0, y: 30 }}
-            transition={{ duration: 0.6 }}
-            className="text-center mb-16"
-          >
-            <div className="inline-block px-4 py-2 border-2 border-primary rounded-lg mb-6">
-              <span className="text-primary font-semibold">Skills & Expertise</span>
-            </div>
-
-            <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold text-foreground mb-4">
-              Technical <span className="text-primary">Skills</span>
-            </h2>
-
-            <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-              Hover or click on a category to explore related tools
-            </p>
-          </motion.div>
-
-          {/* Main Content Grid */}
-          <div className="grid lg:grid-cols-2 gap-8 lg:gap-12">
-            {/* Left: Category Cards */}
-            <motion.div
-              initial={{ opacity: 0, x: -50 }}
-              animate={inView ? { opacity: 1, x: 0 } : { opacity: 0, x: -50 }}
-              transition={{ duration: 0.6, delay: 0.2 }}
-              className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-2 gap-4"
-            >
-              {categories.map((category, index) => {
-                const IconComponent = category.icon;
-                const isSelected = selectedCategory === category.id;
-
-                return (
-                  <motion.button
-                    key={category.id}
-                    variants={cardVariants}
-                    initial="hidden"
-                    animate={inView ? "visible" : "hidden"}
-                    transition={{ delay: index * 0.1 }}
-                    onClick={() => setSelectedCategory(category.id)}
-                    className={`group relative p-6 rounded-xl border-2 transition-all duration-300 ${
-                      isSelected
-                        ? 'border-primary bg-primary/10 shadow-lg shadow-primary/20'
-                        : 'border-border bg-card hover:border-primary/50 hover:bg-primary/5'
-                    }`}
-                    whileHover={{ scale: 1.05 }}
-                    whileTap={{ scale: 0.95 }}
-                  >
-                    <div className="flex flex-col items-center text-center space-y-3">
-                      <div
-                        className={`p-3 rounded-lg bg-gradient-to-br ${category.gradient} transition-transform duration-300 group-hover:scale-110`}
-                      >
-                        <IconComponent className="w-6 h-6 text-white" />
-                      </div>
-                      <span className="text-sm font-semibold text-foreground">
-                        {category.title}
-                      </span>
-                    </div>
-                  </motion.button>
-                );
-              })}
-            </motion.div>
-
-            {/* Right: Technical Proficiency Panel */}
-            <motion.div
-              initial={{ opacity: 0, x: 50 }}
-              animate={inView ? { opacity: 1, x: 0 } : { opacity: 0, x: 50 }}
-              transition={{ duration: 0.6, delay: 0.4 }}
-              className="border-2 border-border rounded-xl p-6 md:p-8 bg-card"
-            >
-              <h3 className="text-2xl font-bold text-foreground mb-3">
-                Technical Proficiency
-              </h3>
-              <p className="text-sm text-muted-foreground mb-6">
-                Core Salesforce skills across development, automation, and enterprise integrations. Click a category to filter.
-              </p>
-
-              {/* Technology Grid — layout animation for smooth filter reflow */}
-              <LayoutGroup>
-                <div className="grid grid-cols-2 gap-3">
-                  <AnimatePresence mode="popLayout">
-                    {filteredTechnologies.map((tech, index) => {
-                      const TechIcon = tech.icon;
-
-                      return (
-                        <motion.div
-                          key={tech.name}
-                          layout
-                          initial={{ opacity: 0, scale: 0.8 }}
-                          animate={{ opacity: 1, scale: 1 }}
-                          exit={{ opacity: 0, scale: 0.8 }}
-                          transition={{
-                            opacity: { duration: 0.2 },
-                            scale: { duration: 0.3, type: "spring", stiffness: 300, damping: 25 },
-                            layout: { type: "spring", stiffness: 300, damping: 30 },
-                          }}
-                          className="flex items-center gap-3 p-3 rounded-lg bg-background/50 border border-border/50 hover:border-primary/50 hover:bg-primary/5 transition-colors duration-300 group"
-                        >
-                          <TechIcon className="w-5 h-5 text-primary group-hover:scale-110 transition-transform" />
-                          <span className="text-sm font-medium text-foreground">
-                            {tech.name}
-                          </span>
-                        </motion.div>
-                      );
-                    })}
-                  </AnimatePresence>
-                </div>
-              </LayoutGroup>
-
-              {/* Show all button */}
-              {selectedCategory !== 'all' && (
-                <motion.button
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  onClick={() => setSelectedCategory('all')}
-                  className="mt-6 w-full py-2 px-4 rounded-lg border-2 border-primary text-primary font-medium hover:bg-primary/10 transition-all duration-300"
-                >
-                  Show All Technologies
-                </motion.button>
-              )}
-            </motion.div>
-          </div>
+        {/* ── Filter bar ── */}
+        <div className="flex flex-wrap items-stretch border-t border-l border-border mb-10 md:mb-12">
+          {CATEGORIES.map((category) => {
+            const isActive = selected === category.id;
+            return (
+              <button
+                key={category.id}
+                onClick={() => setSelected(category.id)}
+                aria-pressed={isActive}
+                className={`relative flex items-baseline gap-2 px-4 md:px-5 py-3 border-r border-b border-border font-mono text-[11px] uppercase tracking-[0.16em] transition-colors ${
+                  isActive
+                    ? "text-primary bg-primary/[0.07]"
+                    : "text-muted-foreground hover:text-foreground hover:bg-secondary/50"
+                }`}
+              >
+                {category.title}
+                <span className="text-[10px] opacity-60 tnum">{countFor(category.id)}</span>
+                {isActive && (
+                  <motion.span
+                    layoutId="skillFilter"
+                    className="absolute inset-x-0 -bottom-px h-px bg-primary"
+                    transition={{ type: "spring", stiffness: 400, damping: 34 }}
+                  />
+                )}
+              </button>
+            );
+          })}
         </div>
+
+        {/* ── Technology index ── */}
+        <LayoutGroup>
+          <motion.div
+            layout
+            className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 border-t border-l border-border"
+          >
+            <AnimatePresence mode="popLayout">
+              {filtered.map((tech, index) => (
+                <motion.div
+                  key={tech.name}
+                  layout
+                  initial={{ opacity: 0, scale: 0.96 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.96 }}
+                  transition={{
+                    opacity: { duration: 0.18 },
+                    scale: { duration: 0.28, ease: EXPO_OUT },
+                    layout: { type: "spring", stiffness: 340, damping: 32 },
+                  }}
+                  className="group flex flex-col justify-between gap-6 p-4 md:p-5 border-r border-b border-border hover:bg-card transition-colors"
+                >
+                  <span className="font-mono text-[10px] text-muted-foreground/60 tnum group-hover:text-primary transition-colors">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <div>
+                    <p className="text-sm md:text-base font-medium text-foreground leading-tight">
+                      {tech.name}
+                    </p>
+                    <p className="mt-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-muted-foreground/70">
+                      {CATEGORY_LABEL[tech.category]}
+                    </p>
+                  </div>
+                </motion.div>
+              ))}
+            </AnimatePresence>
+          </motion.div>
+        </LayoutGroup>
       </div>
     </section>
   );

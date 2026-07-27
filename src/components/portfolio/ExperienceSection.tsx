@@ -1,355 +1,154 @@
-import { motion, useScroll, useTransform } from "framer-motion";
-import { useInView } from "framer-motion";
-import { useRef, useState, useEffect } from "react";
-import { Badge } from "@/components/ui/badge";
-import {
-  Calendar,
-  MapPin,
-  Cloud,
-  Workflow,
-  Code,
-  Target,
-  LucideIcon,
-} from "lucide-react";
+import { motion } from "framer-motion";
+import { SectionHeading } from "./SectionHeading";
+
+/**
+ * Experience — a two-column record per role.
+ *
+ * Replaces the sticky-stacking 3D card deck. That version pinned each card,
+ * receded it with scale + tilt + blur + opacity as the next slid over, and cost
+ * 50vh of empty scroll per entry to do it. With two roles it was a lot of
+ * machinery to say "there are two roles", it fought the flat surface system, and
+ * on any narrow viewport it degraded to a plain list anyway.
+ *
+ * Here the period is the left rail and the work is the right column — the shape
+ * of a CV entry, which is what a reader is looking for. Nothing pins, nothing
+ * blurs, and the achievements are readable at a glance.
+ */
+
+const EXPO_OUT = [0.16, 1, 0.3, 1] as const;
 
 interface Experience {
   title: string;
   company: string;
   period: string;
+  span: string;
   location: string;
   description: string;
   achievements: string[];
-  icon: LucideIcon;
-  color: string;
-  bgGradient: string;
-  category: string;
+  current?: boolean;
 }
 
-/**
- * Premium sticky-stacking card with 3D recession.
- * Each card pins in place, then recedes (scale + dim + tilt + blur)
- * as the next card slides up to cover it.
- */
-const StackingExperienceCard = ({
-  experience,
-  index,
-  total,
-}: {
-  experience: Experience;
-  index: number;
-  total: number;
-}) => {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const isLastCard = index === total - 1;
+const EXPERIENCES: Experience[] = [
+  {
+    title: "Senior Salesforce Developer",
+    company: "Burnt Brains",
+    period: "Oct 2022 — Present",
+    span: "3 yrs 9 mos",
+    location: "Lahore, Pakistan",
+    description:
+      "Custom Salesforce delivery across Experience Cloud and Sales Cloud — applicant portals, document management, third-party integrations and the automation holding them together.",
+    achievements: [
+      "Built Experience Cloud applicant portals with upload, review, approval and resubmission flows",
+      "Developed LWC, Aura, Visualforce, Apex triggers and Batch Apex for complex business processes",
+      "Integrated Formstack, 6sense, Outreach, HubSpot, Jira and Keygen via custom APIs",
+      "Automated processes with triggers, batch classes, flows, email templates and workflow rules",
+      "Migrated legacy Process Builders to Flows for maintainability",
+      "Designed dynamic Visualforce pages and configured layouts for client-facing communication",
+    ],
+    current: true,
+  },
+  {
+    title: "Salesforce Developer",
+    company: "Sintov",
+    period: "Sep 2021 — Nov 2022",
+    span: "1 yr 3 mos",
+    location: "Lahore, Pakistan",
+    description:
+      "Designed and implemented Experience Cloud and Sales Cloud solutions with a focus on automation, integrations and backend process optimisation.",
+    achievements: [
+      "Ran both administrative and development workstreams against client requirements",
+      "Extended automation with triggers, batch classes, flows, email templates and workflow rules",
+      "Improved efficiency by migrating Process Builders to Flows",
+      "Integrated HubSpot and Calendly for two-way data flow",
+      "Built a Visualforce page with dynamic filters over public account data",
+    ],
+  },
+];
 
-  // Sticky-stacking only makes sense on larger screens where cards fit in the
-  // scroll window; on mobile, cards are taller than 50vh and would overlap.
-  const [isDesktop, setIsDesktop] = useState(
-    typeof window !== "undefined" ? window.matchMedia("(min-width: 768px)").matches : true
-  );
-  useEffect(() => {
-    const mq = window.matchMedia("(min-width: 768px)");
-    const update = () => setIsDesktop(mq.matches);
-    update();
-    mq.addEventListener("change", update);
-    return () => mq.removeEventListener("change", update);
-  }, []);
-
-  const { scrollYProgress } = useScroll({
-    target: containerRef,
-    offset: ["start start", "end start"],
-  });
-
-  // --- Stacking transforms (applied when next card covers this one) ---
-  // Deeper scale recession for dramatic depth
-  const scale = useTransform(
-    scrollYProgress,
-    [0, 0.35, 1],
-    isLastCard ? [1, 1, 1] : [1, 1, 0.88]
-  );
-  // Fade to near-invisible when fully behind
-  const cardOpacity = useTransform(
-    scrollYProgress,
-    [0, 0.4, 1],
-    isLastCard ? [1, 1, 1] : [1, 1, 0.25]
-  );
-  // Subtle 3D tilt — card tilts away as it recedes
-  const rotateX = useTransform(
-    scrollYProgress,
-    [0, 0.5, 1],
-    isLastCard ? [0, 0, 0] : [0, 0, -3]
-  );
-  // Slight Y push — covered cards shift up a touch
-  const translateY = useTransform(
-    scrollYProgress,
-    [0, 0.5, 1],
-    isLastCard ? [0, 0, 0] : [0, 0, -8]
-  );
-  // Shadow deepens on active card, flattens on covered cards
-  const shadowOpacity = useTransform(
-    scrollYProgress,
-    [0, 0.4, 1],
-    isLastCard ? [1, 1, 1] : [1, 1, 0]
-  );
-
-  const IconComponent = experience.icon;
-
-  // Sticky offset — each card pins slightly lower, revealing a sliver of the card behind
-  const stickyTop = 88 + index * 32;
-
-  return (
-    <div
-      ref={containerRef}
-      style={{ height: isDesktop && !isLastCard ? "50vh" : "auto" }}
-      className={isDesktop ? "relative" : "relative mb-8"}
-    >
-      <motion.div
-        style={
-          isDesktop
-            ? {
-                position: "sticky",
-                top: `${stickyTop}px`,
-                scale,
-                opacity: cardOpacity,
-                rotateX,
-                y: translateY,
-                transformOrigin: "top center",
-                zIndex: index + 1,
-                perspective: 1200,
-              }
-            : { position: "relative" }
+export const ExperienceSection = () => (
+  <section id="experience" className="relative border-b border-border scroll-mt-20">
+    <div className="max-w-[1320px] mx-auto px-5 md:px-8 py-20 md:py-28">
+      <SectionHeading
+        index="02"
+        label="Experience"
+        id="experience-heading"
+        meta={`${EXPERIENCES.length} roles · 5 yrs`}
+        title={
+          <>
+            Five years, two teams,{" "}
+            <span className="text-primary">one platform</span>
+          </>
         }
-        className="will-change-transform"
-      >
-        {/* ── Step indicator row ── */}
-        <div className="flex items-center gap-3 mb-3 px-1">
-          {/* Numbered pill */}
-          <div
-            className="relative w-9 h-9 rounded-xl flex items-center justify-center text-xs font-bold text-white shadow-lg"
-            style={{
-              background: `linear-gradient(135deg, ${experience.bgGradient})`,
-              boxShadow: `0 4px 14px ${experience.bgGradient.split(",")[0].replace("linear-gradient(135deg, ", "")}40`,
-            }}
+        lead="Both roles were hands-on across admin and development — the kind of scope where you own a feature from the data model through to the integration that feeds it."
+        className="mb-14 md:mb-20"
+      />
+
+      <div className="border-t border-border">
+        {EXPERIENCES.map((exp, index) => (
+          <motion.article
+            key={exp.company}
+            className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 py-10 md:py-14 border-b border-border last:border-0"
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.15 }}
+            transition={{ duration: 0.6, delay: index * 0.06, ease: EXPO_OUT }}
           >
-            <span className="relative z-10">0{index + 1}</span>
-          </div>
-          {/* Period + category */}
-          <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-xs font-semibold text-muted-foreground tracking-widest uppercase">
-              {experience.period}
-            </span>
-            <Badge
-              variant="outline"
-              className="bg-primary/5 border-primary/20 text-primary text-[10px] font-semibold px-2 py-0"
-            >
-              {experience.category}
-            </Badge>
-          </div>
-        </div>
-
-        {/* ── Glass Card ── */}
-        <motion.div
-          style={{
-            // Dynamic shadow — fades as card gets covered
-            boxShadow: useTransform(
-              shadowOpacity,
-              (v) =>
-                `0 20px 50px -12px rgba(14, 165, 233, ${0.12 * v}), 0 8px 20px -8px rgba(0, 0, 0, ${0.08 * v}), 0 0 0 1px rgba(14, 165, 233, ${0.08 * v})`
-            ),
-          }}
-          whileHover={{
-            y: -4,
-            transition: { type: "spring", stiffness: 400, damping: 25 },
-          }}
-          className="group relative rounded-2xl overflow-hidden cursor-default"
-        >
-          {/* Glass background */}
-          <div
-            className="absolute inset-0 rounded-2xl"
-            style={{
-              background: "hsl(var(--card) / 0.85)",
-              backdropFilter: "blur(20px) saturate(180%)",
-              WebkitBackdropFilter: "blur(20px) saturate(180%)",
-            }}
-          />
-
-          {/* Subtle top-edge gradient accent */}
-          <div
-            className="absolute top-0 left-0 right-0 h-[2px] rounded-t-2xl"
-            style={{
-              background: `linear-gradient(90deg, transparent, ${experience.bgGradient.split(",")[0].replace("linear-gradient(135deg, ", "")}, transparent)`,
-              opacity: 0.6,
-            }}
-          />
-
-          {/* Left accent bar */}
-          <div
-            className="absolute left-0 top-0 bottom-0 w-1 rounded-l-2xl"
-            style={{
-              background: `linear-gradient(180deg, ${experience.bgGradient})`,
-            }}
-          />
-
-          {/* Card content */}
-          <div className="relative z-10 p-6 md:p-8">
-            {/* Header row */}
-            <div className="flex flex-col md:flex-row md:items-start gap-4 mb-5">
-              {/* Icon */}
-              <div
-                className={`p-2.5 rounded-xl border ${experience.color} shrink-0 transition-transform duration-300 group-hover:scale-110`}
-                style={{
-                  background: `linear-gradient(135deg, ${experience.bgGradient.split(",")[0].replace("linear-gradient(135deg, ", "")}08, ${experience.bgGradient.split(",")[0].replace("linear-gradient(135deg, ", "")}15)`,
-                  borderColor: `${experience.bgGradient.split(",")[0].replace("linear-gradient(135deg, ", "")}25`,
-                }}
-              >
-                <IconComponent className="w-5 h-5" />
+            {/* ── Left rail: when and where ── */}
+            <div className="lg:col-span-3">
+              <div className="flex items-center gap-2.5 mb-3">
+                <span className="eyebrow text-primary tnum">
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+                {exp.current && (
+                  <span className="flex items-center gap-2">
+                    <span className="pulse-dot" aria-hidden="true" />
+                    <span className="eyebrow text-primary">Current</span>
+                  </span>
+                )}
               </div>
-              {/* Title block */}
-              <div className="flex-1 min-w-0">
-                <h3 className="text-lg md:text-xl font-bold text-foreground group-hover:text-primary transition-colors duration-300 mb-1 tracking-tight">
-                  {experience.title}
-                </h3>
-                <p className="text-sm text-muted-foreground font-medium">
-                  {experience.company}
-                </p>
-                <div className="flex flex-wrap items-center gap-3 mt-2 text-xs text-muted-foreground/70">
-                  <div className="flex items-center gap-1">
-                    <Calendar className="w-3 h-3" />
-                    <span>{experience.period}</span>
-                  </div>
-                  <span className="w-1 h-1 rounded-full bg-muted-foreground/30" />
-                  <div className="flex items-center gap-1">
-                    <MapPin className="w-3 h-3" />
-                    <span>{experience.location}</span>
-                  </div>
+              <p className="font-mono text-xs text-foreground tracking-tight tnum">
+                {exp.period}
+              </p>
+              <p className="font-mono text-[11px] text-muted-foreground mt-1 tnum">
+                {exp.span}
+              </p>
+              <p className="text-sm text-muted-foreground mt-4">{exp.location}</p>
+            </div>
+
+            {/* ── Right: the work ── */}
+            <div className="lg:col-span-9">
+              <h3 className="text-2xl md:text-[2rem] font-bold tracking-[-0.025em] text-foreground leading-tight">
+                {exp.title}
+              </h3>
+              <p className="mt-1.5 text-base text-primary font-medium">{exp.company}</p>
+
+              <p className="mt-5 text-base text-muted-foreground leading-relaxed max-w-2xl">
+                {exp.description}
+              </p>
+
+              <div className="mt-8">
+                <div className="flex items-center gap-4 mb-4">
+                  <span className="eyebrow text-muted-foreground shrink-0">Selected work</span>
+                  <span className="rule flex-1" aria-hidden="true" />
                 </div>
+                <ul className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-0">
+                  {exp.achievements.map((achievement, i) => (
+                    <li
+                      key={i}
+                      className="flex items-baseline gap-3.5 py-2.5 border-b border-border/50 text-sm text-muted-foreground leading-relaxed"
+                    >
+                      <span className="font-mono text-[10px] text-primary/70 tnum shrink-0">
+                        {String(i + 1).padStart(2, "0")}
+                      </span>
+                      <span>{achievement}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
             </div>
-
-            {/* Description */}
-            <p className="text-muted-foreground leading-relaxed text-sm mb-5">
-              {experience.description}
-            </p>
-
-            {/* Achievements */}
-            <div className="space-y-2">
-              <h4 className="text-xs font-bold text-foreground/80 flex items-center gap-2 uppercase tracking-wider">
-                <Target className="w-3 h-3 text-primary" />
-                Key Achievements
-              </h4>
-              <ul className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-1.5">
-                {experience.achievements.map((achievement, idx) => (
-                  <li
-                    key={idx}
-                    className="flex items-start gap-2 text-xs text-muted-foreground leading-relaxed"
-                  >
-                    <div
-                      className="w-1.5 h-1.5 rounded-full mt-1.5 flex-shrink-0"
-                      style={{
-                        background: `linear-gradient(135deg, ${experience.bgGradient})`,
-                      }}
-                    />
-                    <span>{achievement}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        </motion.div>
-      </motion.div>
-    </div>
-  );
-};
-
-export const ExperienceSection = () => {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, amount: 0.1 });
-
-  const experiences: Experience[] = [
-    {
-      title: "Senior Salesforce Developer",
-      company: "Burnt Brains",
-      period: "Oct 2022 - Present",
-      location: "Lahore, Pakistan",
-      description:
-        "Delivering custom Salesforce solutions across Experience Cloud and Sales Cloud — from applicant portals and document management to complex third-party integrations and automation.",
-      achievements: [
-        "Built custom Experience Cloud applicant portals with upload, review, approval and resubmission flows",
-        "Developed LWC, Aura, Visualforce, Apex triggers and Batch Apex for complex business processes",
-        "Integrated Salesforce with Formstack, 6sense, Outreach, HubSpot, Jira and Keygen via custom APIs",
-        "Automated processes with triggers, batch classes, flows, email templates and workflow rules",
-        "Migrated legacy Process Builders to Flows for improved efficiency and maintainability",
-        "Designed dynamic Visualforce pages and configured layouts for effective client communication",
-      ],
-      icon: Cloud,
-      color: "text-cyan-600",
-      bgGradient: "#0ea5e9, #06b6d4",
-      category: "Salesforce Development",
-    },
-    {
-      title: "Salesforce Developer",
-      company: "Sintov",
-      period: "Sep 2021 - Nov 2022",
-      location: "Lahore, Pakistan",
-      description:
-        "Designed and implemented custom Experience Cloud and Sales Cloud solutions, focusing on user experience, automation, integrations and backend process optimization.",
-      achievements: [
-        "Managed both administrative and development tasks to meet client needs",
-        "Enhanced automation with triggers, batch classes, flows, email templates and workflow rules",
-        "Improved efficiency by migrating Process Builders to Flows",
-        "Integrated Salesforce with HubSpot and Calendly for seamless data flow",
-        "Designed a Visualforce page with dynamic filters for public account data display",
-      ],
-      icon: Code,
-      color: "text-violet-600",
-      bgGradient: "#8b5cf6, #7c3aed",
-      category: "Salesforce Development",
-    },
-  ];
-
-  return (
-    <section id="experience" className="py-20 px-4 ai-bg relative">
-
-      <div className="max-w-6xl mx-auto relative z-10">
-        {/* Section Header */}
-        <motion.div
-          ref={ref}
-          initial={{ opacity: 0, y: 50 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.8 }}
-          className="text-center mb-16"
-        >
-          <motion.div
-            className="flex items-center justify-center gap-3 mb-6"
-            initial={{ opacity: 0, scale: 0.8 }}
-            animate={isInView ? { opacity: 1, scale: 1 } : {}}
-            transition={{ duration: 0.6, delay: 0.2 }}
-          >
-            <Cloud className="w-8 h-8 text-primary" />
-            <Code className="w-8 h-8 text-accent" />
-            <Workflow className="w-8 h-8 text-primary" />
-          </motion.div>
-
-          <h2 className="text-4xl md:text-5xl font-bold mb-6 text-foreground">
-            Professional <span className="text-primary">journey</span>
-          </h2>
-          <p className="text-lg md:text-xl text-muted-foreground max-w-3xl mx-auto">
-            Building scalable Salesforce solutions through clean code and thoughtful integrations
-          </p>
-        </motion.div>
-
-        {/* Stacking Cards */}
-        <div className="max-w-4xl mx-auto">
-          {experiences.map((experience, index) => (
-            <StackingExperienceCard
-              key={experience.title + experience.company}
-              experience={experience}
-              index={index}
-              total={experiences.length}
-            />
-          ))}
-        </div>
+          </motion.article>
+        ))}
       </div>
-    </section>
-  );
-};
+    </div>
+  </section>
+);

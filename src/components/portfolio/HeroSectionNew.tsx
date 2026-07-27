@@ -1,254 +1,249 @@
-import { motion, useScroll, useTransform, useReducedMotion } from 'framer-motion';
-import { ChevronDown, ArrowRight, Github, Linkedin, Mail, Download } from 'lucide-react';
-import { useRef } from 'react';
-import { Button } from '@/components/ui/button';
-import { useParallax } from '@/hooks/useScrollAnimation';
-import { SplitText } from './SplitText';
-import { MagneticButton } from './MagneticButton';
+import { motion, useScroll, useTransform, useReducedMotion } from "framer-motion";
+import { ArrowRight, ArrowUpRight, Download, Github, Linkedin, Mail } from "lucide-react";
+import { useRef } from "react";
+import { SplitText } from "./SplitText";
+
+/**
+ * Hero — editorial split rather than a centred stack.
+ *
+ * The previous version was a column of centred elements: avatar, gradient name,
+ * badge, headline, paragraph, three buttons, three social pills, scroll cue.
+ * Nine stacked centred blocks with nothing establishing hierarchy, and the
+ * gradient/shimmer treatment on the name is the single strongest "generated
+ * site" tell there is.
+ *
+ * Now: the name is set as display type at clamp(3rem, 13vw, 10rem) in Satoshi
+ * Black and left-aligned, so it acts as the page's masthead. Everything else is
+ * metadata arranged around it — mono status line above, a spec table beside the
+ * portrait, an integration ticker running full-bleed along the bottom edge.
+ */
+
+const EXPO_OUT = [0.16, 1, 0.3, 1] as const;
+
+/* Runs in the bottom ticker. Ordered so the Salesforce primitives lead and the
+   third-party systems follow — it reads as a stack, not a word cloud. */
+const TICKER = [
+  "Apex",
+  "LWC",
+  "Aura",
+  "Visualforce",
+  "Flows",
+  "Batch Apex",
+  "Triggers",
+  "SOQL / SOSL",
+  "Platform Events",
+  "REST API",
+  "SOAP API",
+  "Sales Cloud",
+  "Service Cloud",
+  "Experience Cloud",
+];
+
+/* Spec table beside the portrait. Deliberately reads like a datasheet. */
+const SPECS: [string, string][] = [
+  ["Role", "Senior Salesforce Developer"],
+  ["Based", "Lahore, PK — remote"],
+  ["Focus", "Integrations · Experience Cloud"],
+  ["Certified", "Platform Developer I"],
+];
+
+const SOCIALS = [
+  { icon: Github, label: "GitHub", href: "https://github.com/Zeerik4545" },
+  { icon: Linkedin, label: "LinkedIn", href: "https://www.linkedin.com/in/zeerik-raza/" },
+  {
+    icon: Mail,
+    label: "Email",
+    href: "https://mail.google.com/mail/?view=cm&fs=1&to=ask2zeerik@gmail.com&su=Hello+from+Portfolio&body=Hi+Zeerik,+I+came+across+your+portfolio+and+would+like+to+connect!",
+    /* Gmail compose is blocked by some popup settings; fall back to the local
+       mail client rather than leaving the click dead. */
+    fallback:
+      "mailto:ask2zeerik@gmail.com?subject=Hello from Portfolio&body=Hi Zeerik, I came across your portfolio and would like to connect!",
+  },
+];
 
 export const HeroSectionNew = () => {
-  const heroRef = useRef(null);
+  const heroRef = useRef<HTMLElement>(null);
   const shouldReduce = useReducedMotion();
   const { scrollYProgress } = useScroll({
     target: heroRef,
-    offset: ["start start", "end start"]
+    offset: ["start start", "end start"],
   });
 
-  // Content parallax — translate/scale opt out under reduced motion, opacity stays
-  const y = useTransform(scrollYProgress, [0, 1], shouldReduce ? ["0%", "0%"] : ["0%", "50%"]);
-  const opacity = useTransform(scrollYProgress, [0, 0.5, 1], [1, 0.5, 0]);
-  const scale = useTransform(scrollYProgress, [0, 1], shouldReduce ? [1, 1] : [1, 0.8]);
+  // Gentle departure as the hero scrolls away. Translate opts out under reduced
+  // motion; opacity is safe to keep either way.
+  const y = useTransform(scrollYProgress, [0, 1], shouldReduce ? ["0%", "0%"] : ["0%", "18%"]);
+  const opacity = useTransform(scrollYProgress, [0, 0.8], [1, 0]);
 
-  // The grid is the only background layer left — the orbs are gone. It drifts
-  // slowly to keep a sense of depth behind the content parallax.
-  const gridY = useParallax(scrollYProgress, [0, -80]);
-  const gridOpacity = useTransform(scrollYProgress, [0, 0.7, 1], [1, 0.6, 0]);
-
-  // Scroll indicator fades away faster
-  const scrollIndicatorOpacity = useTransform(scrollYProgress, [0, 0.15], [1, 0]);
-
-  const scrollToProjects = () => {
-    document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth' });
-  };
-
-  const scrollToContact = () => {
-    document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
-  };
+  const goTo = (id: string) =>
+    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
 
   return (
     <section
       ref={heroRef}
       id="hero"
-      className="relative min-h-screen flex items-center justify-center overflow-hidden bg-gradient-to-b from-background via-background to-background-secondary"
+      className="relative min-h-[100svh] flex flex-col justify-end overflow-hidden pt-24"
     >
-      {/* Background.
-          Previously three blurred gradient orbs on separate parallax layers plus
-          three decorative dots. The grid is what's left: it does the depth job the
-          orbs were nominally there for, and it matches the ambient grid on
-          body::before so the hero doesn't read as a different surface. The hero
-          needs its own copy because its gradient background is opaque and would
-          otherwise hide the page-level one. */}
-      <div className="absolute inset-0 overflow-hidden">
-        <motion.div
-          className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:64px_64px] will-change-transform"
-          style={{ y: gridY, opacity: gridOpacity }}
-        />
-      </div>
+      {/* Hairline column guides — structural depth, no blurred orbs */}
+      <div
+        className="absolute inset-x-0 top-0 bottom-14 bg-guides opacity-40 pointer-events-none"
+        aria-hidden="true"
+      />
 
-      {/* Main Content — Parallax on content container */}
       <motion.div
-        style={{ y, opacity, scale }}
-        className="relative z-10 max-w-6xl mx-auto px-4 text-center pt-28 md:pt-32"
+        style={{ y, opacity }}
+        className="relative z-10 w-full max-w-[1320px] mx-auto px-5 md:px-8 flex-1 flex flex-col justify-center pb-14"
       >
-        {/* Profile Avatar */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.6 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.7, delay: 0.1, type: "spring", stiffness: 120 }}
-          className="flex justify-center mb-8"
-        >
-          <div className="relative">
-            <div className="absolute inset-0 rounded-full bg-gradient-to-r from-primary to-accent blur-xl opacity-40 scale-110" />
-            <img
-              src="/zeerik.jpg"
-              alt="Zeerik Raza"
-              className="relative w-32 h-32 md:w-40 md:h-40 rounded-full object-cover border-2 border-primary/40 shadow-xl shadow-primary/20"
-            />
-          </div>
-        </motion.div>
-
-        {/* Name - Hero Title */}
-        <motion.div
-          initial={{ opacity: 0, scale: 0.8 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.8, delay: 0.2, type: "spring", stiffness: 100 }}
-          className="mb-4"
-        >
-          <h1 className="text-5xl md:text-7xl lg:text-8xl font-bold tracking-tight">
-            <motion.span
-              className="inline-block bg-gradient-to-r from-primary via-accent to-primary bg-clip-text text-transparent animate-gradient"
-              initial={{ opacity: 0, y: 50 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.3, type: "spring", stiffness: 120 }}
-            >
-              Zeerik Raza
-            </motion.span>
-          </h1>
-        </motion.div>
-
-        {/* Badge */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.7 }}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 border border-primary/20 mb-8"
-        >
-          <span className="text-sm font-medium text-foreground">
-            Senior Salesforce Developer
-          </span>
-        </motion.div>
-
-        {/* Main Heading with Stagger Animation */}
-        <h2 className="text-3xl md:text-5xl lg:text-6xl font-bold mb-6 leading-tight">
-          <SplitText text="Building" delay={0.85} />
-          {" "}
-          <SplitText text="Scalable Salesforce" className="text-primary" delay={0.97} />
-          {" "}
-          <SplitText text="Solutions" delay={1.27} />
-        </h2>
-
-        {/* Subtitle */}
-        <motion.p
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 0.8 }}
-          className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto mb-12"
-        >
-          5+ years crafting enterprise Salesforce solutions — Apex, LWC, and complex
-          integrations across Sales Cloud, Service Cloud, and Experience Cloud that hold up under real-world data volumes.
-        </motion.p>
-
-        {/* CTA Buttons */}
-        <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.8, delay: 1 }}
-          className="flex flex-col sm:flex-row items-center justify-center gap-4"
-        >
-          <MagneticButton>
-            <Button
-              onClick={scrollToProjects}
-              size="lg"
-              className="btn-3d group relative overflow-hidden"
-            >
-              <span className="relative z-10 flex items-center gap-2">
-                View My Work
-                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-              </span>
-            </Button>
-          </MagneticButton>
-
-          <MagneticButton>
-            <Button
-              onClick={scrollToContact}
-              size="lg"
-              variant="outline"
-              className="group border-2 border-primary/30 hover:border-primary/50 hover:bg-primary/5"
-            >
-              <span className="flex items-center gap-2">
-                Get In Touch
-              </span>
-            </Button>
-          </MagneticButton>
-
-          <MagneticButton>
-          <Button
-            asChild
-            size="lg"
-            variant="outline"
-            className="group border-2 border-primary/30 hover:border-primary/50 hover:bg-primary/5"
-          >
-            <a href="/Zeerik-Raza-Resume.pdf" download>
-              <Download className="w-4 h-4 mr-2 group-hover:translate-y-0.5 transition-transform" />
-              Download CV
-            </a>
-          </Button>
-          </MagneticButton>
-        </motion.div>
-
-        {/* Social Media Links */}
+        {/* ── Status line ── */}
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ duration: 0.8, delay: 1.2 }}
-          className="flex flex-wrap items-center justify-center gap-4 mt-16"
+          transition={{ duration: 0.6, delay: 0.1 }}
+          className="flex items-center gap-3 md:gap-4 mb-8 md:mb-10"
         >
-          {[
-            {
-              icon: Github,
-              label: "GitHub",
-              href: "https://github.com/Zeerik4545",
-              color: "hover:bg-gray-800/10 hover:border-gray-800/30"
-            },
-            {
-              icon: Linkedin,
-              label: "LinkedIn",
-              href: "https://www.linkedin.com/in/zeerik-raza/",
-              color: "hover:bg-blue-500/10 hover:border-blue-500/30"
-            },
-            {
-              icon: Mail,
-              label: "Email",
-              href: "https://mail.google.com/mail/?view=cm&fs=1&to=ask2zeerik@gmail.com&su=Hello+from+Portfolio&body=Hi+Zeerik,+I+came+across+your+portfolio+and+would+like+to+connect!",
-              color: "hover:bg-primary/10 hover:border-primary/30"
-            },
-          ].map((item, index) => (
-            <motion.a
-              key={item.label}
-              href={item.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              initial={{ opacity: 0, scale: 0 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{
-                duration: 0.5,
-                delay: 1.3 + index * 0.1,
-                type: "spring",
-                stiffness: 300,
-                damping: 20
-              }}
-              whileHover={{ scale: 1.05, y: -2 }}
-              className={`flex items-center gap-2 px-6 py-3 rounded-full bg-card border border-border shadow-sm transition-all cursor-pointer ${item.color}`}
-              onClick={item.icon === Mail ? (e: React.MouseEvent) => {
-                e.preventDefault();
-                const win = window.open(item.href, '_blank');
-                if (!win) window.location.href = "mailto:ask2zeerik@gmail.com?subject=Hello from Portfolio&body=Hi Zeerik, I came across your portfolio and would like to connect!";
-              } : undefined}
-            >
-              <item.icon className="w-4 h-4 text-primary" />
-              <span className="text-sm font-medium">{item.label}</span>
-            </motion.a>
-          ))}
+          <span className="pulse-dot" aria-hidden="true" />
+          <span className="eyebrow text-foreground">Available for work</span>
+          <span className="rule flex-1" aria-hidden="true" />
+          <span className="eyebrow text-muted-foreground hidden sm:inline">
+            5+ years · 15+ projects
+          </span>
         </motion.div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
+          {/* ── Left: masthead ── */}
+          <div className="lg:col-span-7">
+            <h1 className="display text-[clamp(3rem,13vw,9.5rem)] text-foreground">
+              <span className="block">
+                <SplitText text="Zeerik" delay={0.15} stagger={0.03} />
+              </span>
+              <span className="block text-primary">
+                <SplitText text="Raza" delay={0.34} stagger={0.03} />
+              </span>
+            </h1>
+
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, delay: 0.55, ease: EXPO_OUT }}
+              className="mt-8 md:mt-10 max-w-xl"
+            >
+              <p className="text-lg md:text-xl text-foreground leading-snug font-medium">
+                I build Salesforce orgs that hold up under real data volumes —
+                Apex, LWC, and the integrations that keep everything else in sync.
+              </p>
+              <p className="mt-4 text-sm md:text-base text-muted-foreground leading-relaxed">
+                Five years across Sales Cloud, Service Cloud and Experience Cloud.
+                Eleven production integrations. Equally comfortable declarative or
+                programmatic, and biased toward whichever survives the next admin.
+              </p>
+            </motion.div>
+
+            {/* ── Actions ── */}
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.7, delay: 0.68, ease: EXPO_OUT }}
+              className="mt-9 flex flex-wrap items-center gap-3"
+            >
+              <button onClick={() => goTo("projects")} className="btn-signal group">
+                View the work
+                <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5" />
+              </button>
+              <button onClick={() => goTo("contact")} className="btn-outline group">
+                Get in touch
+                <ArrowUpRight className="w-4 h-4 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </button>
+              <a href="/Zeerik-Raza-Resume.pdf" download className="btn-outline group">
+                <Download className="w-4 h-4 transition-transform group-hover:translate-y-0.5" />
+                CV
+              </a>
+
+              <span className="hidden sm:block w-px h-6 bg-border mx-1" aria-hidden="true" />
+
+              <div className="flex items-center gap-1">
+                {SOCIALS.map(({ icon: Icon, label, href, fallback }) => (
+                  <a
+                    key={label}
+                    href={href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={label}
+                    onClick={
+                      fallback
+                        ? (e) => {
+                            e.preventDefault();
+                            const win = window.open(href, "_blank");
+                            if (!win) window.location.href = fallback;
+                          }
+                        : undefined
+                    }
+                    className="w-10 h-10 flex items-center justify-center rounded-sm border border-border text-muted-foreground hover:text-primary hover:border-primary/60 transition-colors"
+                  >
+                    <Icon className="w-4 h-4" />
+                  </a>
+                ))}
+              </div>
+            </motion.div>
+          </div>
+
+          {/* ── Right: portrait + spec table ── */}
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.3, ease: EXPO_OUT }}
+            /* Capped at 400px on lg rather than filling the 5-column track: at
+               full width the 4:5 portrait plus its spec table runs past 100svh
+               and pushes the bottom ticker off screen. */
+            className="lg:col-span-5 lg:pt-2 max-w-sm lg:max-w-[400px] lg:ml-auto w-full"
+          >
+            <div className="panel overflow-hidden group">
+              <div className="relative aspect-[4/5] sm:aspect-[5/4] lg:aspect-[4/5] overflow-hidden bg-background-secondary">
+                <img
+                  src="/zeerik.jpg"
+                  alt="Zeerik Raza"
+                  className="w-full h-full object-cover object-center grayscale-[0.4] contrast-[1.04] transition-[filter,transform] duration-700 group-hover:grayscale-0 group-hover:scale-[1.02]"
+                />
+                {/* Corner brackets — a registration mark, not a frame */}
+                <span className="absolute top-3 left-3 w-5 h-5 border-l-2 border-t-2 border-signal" aria-hidden="true" />
+                <span className="absolute bottom-3 right-3 w-5 h-5 border-r-2 border-b-2 border-signal" aria-hidden="true" />
+              </div>
+
+              <dl className="divide-y divide-border border-t border-border">
+                {SPECS.map(([key, value]) => (
+                  <div key={key} className="flex items-baseline gap-4 px-4 py-2.5">
+                    {/* 88px, not 68px: "Certified" at 11px mono with 0.22em
+                        tracking is 84px wide and was colliding with its value */}
+                    <dt className="eyebrow text-muted-foreground w-[88px] shrink-0">{key}</dt>
+                    <dd className="text-[13px] text-foreground leading-snug">{value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          </motion.div>
+        </div>
       </motion.div>
 
-      {/* Scroll Indicator — Fades out quickly on scroll */}
-      <motion.div
-        style={{ opacity: scrollIndicatorOpacity }}
-        className="absolute bottom-8 left-1/2 -translate-x-1/2"
-      >
-        <motion.div
-          animate={{ y: [0, 10, 0] }}
-          transition={{ duration: 2, repeat: Infinity }}
-          className="flex flex-col items-center gap-2 cursor-pointer"
-          onClick={() => {
-            document.getElementById('about')?.scrollIntoView({ behavior: 'smooth' });
-          }}
-        >
-          <span className="text-sm text-muted-foreground">Scroll to explore</span>
-          <ChevronDown className="w-6 h-6 text-primary" />
-        </motion.div>
-      </motion.div>
+      {/* ── Bottom ticker ──
+          Full-bleed and outside the parallax wrapper, so it stays welded to the
+          viewport edge as the content above drifts. */}
+      <div className="relative z-10 border-y border-border bg-background/60 backdrop-blur-sm py-3 overflow-hidden">
+        {/* aria-hidden: this is the same stack already listed in the Skills
+            section — announcing 28 duplicated marquee items adds nothing. */}
+        <div className="ticker-track" aria-hidden="true">
+          {[0, 1].map((copy) => (
+            <div key={copy} className="flex shrink-0">
+              {TICKER.map((item) => (
+                <span
+                  key={item}
+                  className="flex items-center gap-6 px-6 font-mono text-[11px] uppercase tracking-[0.18em] text-muted-foreground whitespace-nowrap"
+                >
+                  {item}
+                  <span className="w-1 h-1 rounded-full bg-primary/60" />
+                </span>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
     </section>
   );
 };

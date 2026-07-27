@@ -1,21 +1,23 @@
 import { motion, useInView } from "framer-motion";
 import { useRef } from "react";
-import { TrendingDown, TrendingUp, Plug } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, Network } from "lucide-react";
 import { AnimatedCounter } from "./AnimatedCounter";
 
 /**
- * Outcome metrics, surfaced high on the page.
+ * Outcome metrics, as a data strip directly under the hero.
  *
- * These numbers previously only existed inside the collapsed "What I did" list on
- * the project cards, behind a "View more" click. They are the most persuasive
- * content on the site, so they get their own band above the fold-and-a-half.
+ * These numbers otherwise only exist inside the collapsed "What I did" list on a
+ * project card, behind a click. They are the most persuasive content on the site,
+ * so they get the first band below the fold.
  *
  * Every figure is attributed to the client it came from — an unattributed
  * percentage reads as decoration, an attributed one reads as a case study.
+ *
+ * Styled as one bordered instrument panel rather than four rounded cards: shared
+ * dividers, tabular figures, no shadows. It should read as a readout.
  */
 
-// back.out(1.4) — the overshoot easing the design system pairs with grid staggers
-const BACK_OUT = [0.34, 1.56, 0.64, 1] as const;
+const EXPO_OUT = [0.16, 1, 0.3, 1] as const;
 
 interface Metric {
   value: number;
@@ -26,27 +28,9 @@ interface Metric {
 }
 
 const METRICS: Metric[] = [
-  {
-    value: 40,
-    suffix: "%",
-    direction: "down",
-    label: "Faster document collection",
-    client: "LUKE",
-  },
-  {
-    value: 35,
-    suffix: "%",
-    direction: "up",
-    label: "Processing efficiency",
-    client: "LUKE",
-  },
-  {
-    value: 30,
-    suffix: "%",
-    direction: "up",
-    label: "Recruiter productivity",
-    client: "LUKE",
-  },
+  { value: 40, suffix: "%", direction: "down", label: "Faster document collection", client: "LUKE" },
+  { value: 35, suffix: "%", direction: "up", label: "Processing efficiency", client: "LUKE" },
+  { value: 30, suffix: "%", direction: "up", label: "Recruiter productivity", client: "LUKE" },
   {
     // Keep in step with the ITpipes entries in IntegrationFlowSection:
     // Gong, Outreach, Zendesk, Jira, Nalpeiron, Keygen.
@@ -59,78 +43,66 @@ const METRICS: Metric[] = [
 ];
 
 const DIRECTION_ICON = {
-  up: TrendingUp,
-  down: TrendingDown,
-  neutral: Plug,
+  up: ArrowUpRight,
+  down: ArrowDownRight,
+  neutral: Network,
 } as const;
 
 export const ImpactSection = () => {
   const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, amount: 0.25 });
+  const isInView = useInView(ref, { once: true, amount: 0.3 });
 
   return (
     <section
       id="impact"
       aria-labelledby="impact-heading"
-      className="relative py-16 px-4 overflow-hidden"
+      className="relative border-b border-border"
     >
-      {/* Hairline rules instead of blurred orbs — this band should read as data, not atmosphere */}
-      <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-primary/25 to-transparent" />
-      <div className="absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-border to-transparent" />
-
-      <div className="max-w-6xl mx-auto" ref={ref}>
+      <div className="max-w-[1320px] mx-auto px-5 md:px-8 py-14 md:py-20" ref={ref}>
         <motion.div
-          className="text-center mb-12"
-          initial={{ opacity: 0, y: 16 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
+          className="flex items-center gap-3 md:gap-4 mb-10"
+          initial={{ opacity: 0 }}
+          animate={isInView ? { opacity: 1 } : {}}
           transition={{ duration: 0.5 }}
         >
-          <p className="text-xs font-semibold tracking-[0.2em] uppercase text-primary mb-3">
-            Measured Outcomes
-          </p>
-          <h2
-            id="impact-heading"
-            className="text-3xl md:text-4xl font-bold text-foreground"
-          >
-            Shipped work, with the numbers attached
+          <span className="eyebrow text-primary shrink-0">Measured outcomes</span>
+          <span className="rule flex-1" aria-hidden="true" />
+          <h2 id="impact-heading" className="eyebrow text-muted-foreground shrink-0 hidden sm:inline">
+            Shipped work, numbers attached
           </h2>
         </motion.div>
 
-        <dl className="grid grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
+        {/* Bordered readout. The dividers are drawn with border-l on every cell
+            except the first in each row, so the grid never doubles up a line. */}
+        <dl className="grid grid-cols-2 lg:grid-cols-4 border-t border-l border-border">
           {METRICS.map((metric, index) => {
             const Icon = DIRECTION_ICON[metric.direction];
             return (
               <motion.div
                 key={metric.label}
-                /* DOM order is dt-then-dd to keep the <dl> valid; `order-*` puts the
-                   number above its label visually. */
-                className="group relative flex flex-col p-6 rounded-xl bg-card/60 border border-border/40 hover:border-primary/40 transition-colors duration-300"
-                initial={{ opacity: 0, scale: 0.92, y: 16 }}
-                animate={isInView ? { opacity: 1, scale: 1, y: 0 } : {}}
-                transition={{
-                  duration: 0.4,
-                  delay: index * 0.06,
-                  ease: BACK_OUT,
-                }}
+                className="group relative flex flex-col p-5 md:p-7 border-r border-b border-border hover:bg-card transition-colors duration-300"
+                initial={{ opacity: 0, y: 16 }}
+                animate={isInView ? { opacity: 1, y: 0 } : {}}
+                transition={{ duration: 0.5, delay: index * 0.07, ease: EXPO_OUT }}
               >
-                <dt className="order-2 text-sm text-muted-foreground leading-snug mb-3">
-                  {metric.label}
-                </dt>
-                <dd className="order-1">
+                {/* DOM order is dt-then-dd for a valid <dl>; `order-*` puts the
+                    figure above its label visually. */}
+                <dd className="order-1 flex items-start gap-2">
+                  <span className="block text-[clamp(2.5rem,6vw,4rem)] font-black tnum tracking-[-0.04em] leading-none text-foreground">
+                    <AnimatedCounter target={metric.value} suffix={metric.suffix} />
+                  </span>
                   <Icon
-                    className={`w-5 h-5 mb-4 ${
-                      metric.direction === "neutral"
-                        ? "text-muted-foreground"
-                        : "text-primary"
+                    className={`w-4 h-4 mt-1.5 shrink-0 ${
+                      metric.direction === "neutral" ? "text-muted-foreground" : "text-primary"
                     }`}
                     aria-hidden="true"
                   />
-                  <span className="block text-4xl md:text-5xl font-bold text-foreground tabular-nums tracking-tight mb-2">
-                    <AnimatedCounter target={metric.value} suffix={metric.suffix} />
-                  </span>
                 </dd>
-                <dd className="order-3 mt-auto">
-                  <span className="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium bg-secondary/60 text-muted-foreground border border-border/40">
+                <dt className="order-2 mt-4 text-sm text-muted-foreground leading-snug max-w-[22ch]">
+                  {metric.label}
+                </dt>
+                <dd className="order-3 mt-5 pt-4 border-t border-border/60">
+                  <span className="eyebrow text-muted-foreground group-hover:text-primary transition-colors">
                     {metric.client}
                   </span>
                 </dd>

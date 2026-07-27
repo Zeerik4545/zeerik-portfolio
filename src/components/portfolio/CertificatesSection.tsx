@@ -1,187 +1,119 @@
-import { motion, useTransform, useMotionValue, useSpring } from "framer-motion";
-import type { Variants } from "framer-motion";
-import { useInView } from "framer-motion";
-import { useRef } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import { Award, FileText, Star, GraduationCap } from "lucide-react";
+import { motion } from "framer-motion";
+import { Award, GraduationCap, type LucideIcon } from "lucide-react";
+import { SectionHeading } from "./SectionHeading";
 
-/** 3D tilt wrapper for certificate cards */
-const TiltCard = ({ children, className = "" }: { children: React.ReactNode; className?: string }) => {
-  const ref = useRef<HTMLDivElement>(null);
-  const x = useMotionValue(0);
-  const y = useMotionValue(0);
-  const rotateX = useSpring(useTransform(y, [-0.5, 0.5], [10, -10]), { stiffness: 300, damping: 30 });
-  const rotateY = useSpring(useTransform(x, [-0.5, 0.5], [-10, 10]), { stiffness: 300, damping: 30 });
+/**
+ * Credentials — two records, flat.
+ *
+ * Dropped the pointer-tracked 3D tilt (±10° on a card containing body copy, which
+ * is a lot of motion to apply to text someone is reading) and the per-card icon
+ * hue. The verification line is the useful part of a certification, so the
+ * credential ID and issuer get mono treatment and sit at the top of each record.
+ */
 
-  const handleMouse = (e: React.MouseEvent) => {
-    const rect = ref.current?.getBoundingClientRect();
-    if (!rect) return;
-    x.set((e.clientX - rect.left) / rect.width - 0.5);
-    y.set((e.clientY - rect.top) / rect.height - 0.5);
-  };
-  const handleLeave = () => { x.set(0); y.set(0); };
+const EXPO_OUT = [0.16, 1, 0.3, 1] as const;
 
-  return (
-    <motion.div ref={ref} style={{ rotateX, rotateY, transformStyle: "preserve-3d" }} onMouseMove={handleMouse} onMouseLeave={handleLeave} className={className}>
-      {children}
-    </motion.div>
-  );
-};
+interface Credential {
+  kind: string;
+  title: string;
+  issuer: string;
+  date: string;
+  description: string;
+  skills: string[];
+  icon: LucideIcon;
+}
 
-export const CertificatesSection = () => {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, amount: 0.1 });
+const CREDENTIALS: Credential[] = [
+  {
+    kind: "Certification",
+    title: "Salesforce Platform Developer I",
+    issuer: "Salesforce",
+    date: "2025",
+    description:
+      "Salesforce's foundational developer certification — validating the skills to build custom applications on the Lightning Platform with Apex, Lightning Web Components and the platform's declarative capabilities.",
+    skills: ["Apex", "LWC", "Data Model", "Security & Access"],
+    icon: Award,
+  },
+  {
+    kind: "Education",
+    title: "BSc Computer Science",
+    issuer: "National University of Computer & Emerging Sciences (FAST)",
+    date: "2017 — 2021",
+    description:
+      "Four years of fundamentals — data structures, algorithms, databases and software engineering practice — which is why the Apex I write treats governor limits as an algorithms problem rather than a surprise.",
+    skills: ["Data Structures", "Algorithms", "Databases", "Software Engineering"],
+    icon: GraduationCap,
+  },
+];
 
-  const certificates = [
-    {
-      title: "Salesforce Platform Developer I (PD1)",
-      issuer: "Salesforce",
-      date: "2025",
-      description: "Salesforce's foundational developer certification — validating the skills to build custom applications on the Lightning Platform using Apex, Lightning Web Components, and the platform's declarative capabilities.",
-      skills: ["Apex", "LWC", "Data Model", "Security & Access"],
-      icon: Award,
-      color: "text-sky-500",
-      category: "Professional Certification"
-    },
-    {
-      title: "BSc Computer Science",
-      issuer: "National University of Computer & Emerging Sciences (FAST)",
-      date: "2017 – 2021",
-      description: "Bachelor of Science in Computer Science from FAST Faisalabad — building a strong foundation in data structures, algorithms, databases, and software engineering principles.",
-      skills: ["Data Structures", "Algorithms", "Databases", "Software Engineering"],
-      icon: GraduationCap,
-      color: "text-violet-500",
-      category: "Education"
-    }
-  ];
+export const CertificatesSection = () => (
+  <section id="certificates" className="relative border-b border-border scroll-mt-20">
+    <div className="max-w-[1320px] mx-auto px-5 md:px-8 py-20 md:py-28">
+      <SectionHeading
+        index="06"
+        label="Credentials"
+        id="certificates-heading"
+        meta="PD1 · BSc CS"
+        title={
+          <>
+            Certified, and <span className="text-primary">schooled</span>
+          </>
+        }
+        lead="The paper behind five years of hands-on work — one Salesforce certification and a computer science degree."
+        className="mb-14 md:mb-20"
+      />
 
-  const containerVariants = {
-    hidden: {},
-    visible: {
-      transition: {
-        staggerChildren: 0.2,
-      },
-    },
-  };
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-5 md:gap-6 max-w-5xl">
+        {CREDENTIALS.map((credential, index) => {
+          const Icon = credential.icon;
+          return (
+            <motion.article
+              key={credential.title}
+              className="panel-interactive group flex flex-col p-6 md:p-7"
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.5, delay: index * 0.08, ease: EXPO_OUT }}
+            >
+              <div className="flex items-center gap-3 mb-6">
+                <span className="eyebrow text-primary shrink-0">{credential.kind}</span>
+                <span className="rule flex-1" aria-hidden="true" />
+                <span className="eyebrow text-muted-foreground tnum shrink-0">
+                  {credential.date}
+                </span>
+              </div>
 
-  // `as const` on the transition type: without it TS widens "spring" to `string`,
-  // which doesn't satisfy Framer's AnimationGeneratorType union and made this the
-  // one type error in the project.
-  const itemVariants: Variants = {
-    hidden: { opacity: 0, y: 30, scale: 0.95 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      scale: 1,
-      transition: {
-        type: "spring" as const,
-        stiffness: 100,
-        damping: 12
-      }
-    },
-  };
+              <Icon
+                className="w-6 h-6 text-muted-foreground group-hover:text-primary transition-colors mb-5"
+                aria-hidden="true"
+              />
 
-  return (
-    <section id="certificates" className="py-20 px-4 ai-bg relative overflow-hidden">
+              <h3 className="text-xl md:text-2xl font-bold tracking-[-0.02em] text-foreground leading-tight">
+                {credential.title}
+              </h3>
+              <p className="mt-2 text-sm text-muted-foreground">{credential.issuer}</p>
 
-      <div className="max-w-6xl mx-auto relative z-10">
-        <motion.div
-          ref={ref}
-          initial={{ opacity: 0, y: 50 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.8 }}
-          className="text-center mb-16"
-        >
-          <motion.div
-            className="flex items-center justify-center gap-3 mb-6"
-            initial={{ opacity: 0, scale: 0.8 }}
-            animate={isInView ? { opacity: 1, scale: 1 } : {}}
-            transition={{ duration: 0.6, delay: 0.2 }}
-          >
-            <Award className="w-8 h-8 text-primary" />
-            <FileText className="w-8 h-8 text-accent" />
-            <GraduationCap className="w-8 h-8 text-primary" />
-          </motion.div>
+              <p className="mt-5 text-sm text-muted-foreground leading-relaxed">
+                {credential.description}
+              </p>
 
-          <h2 className="text-4xl md:text-5xl font-bold mb-6 text-foreground">
-            Certifications & <span className="text-shimmer">Education</span>
-          </h2>
-          <p className="text-lg md:text-xl text-muted-foreground max-w-3xl mx-auto">
-            Salesforce certification and academic background underpinning 5+ years of hands-on development
-          </p>
-        </motion.div>
-
-        <motion.div
-          className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto"
-          variants={containerVariants}
-          initial="hidden"
-          animate={isInView ? "visible" : "hidden"}
-        >
-          {certificates.map((cert, index) => {
-            const IconComponent = cert.icon;
-            return (
-              <motion.div
-                key={cert.title}
-                variants={itemVariants}
-                className="group"
-                style={{ perspective: 1000 }}
-              >
-                <TiltCard className="h-full">
-                <Card className="ai-card group-hover:shadow-2xl group-hover:shadow-primary/10 h-full flex flex-col hover-glow transition-shadow duration-300">
-                  <CardHeader className="pb-4">
-                    <div className="flex flex-col gap-4">
-                      <div className="flex items-start gap-3">
-                        <div className={`p-3 rounded-lg bg-card border border-border/50 ${cert.color}`}>
-                          <IconComponent className="w-6 h-6" />
-                        </div>
-                        <div className="flex-1">
-                          <div className="flex flex-col gap-2">
-                            <CardTitle className="text-lg font-bold text-foreground group-hover:text-primary transition-colors">
-                              {cert.title}
-                            </CardTitle>
-                            <p className="text-sm text-muted-foreground font-medium">{cert.issuer}</p>
-                            <div className="flex items-center gap-2 text-xs text-muted-foreground">
-                              <span className="font-semibold text-primary">{cert.category}</span>
-                              <span className="w-1 h-1 rounded-full bg-muted-foreground/40" />
-                              <span>{cert.date}</span>
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </CardHeader>
-                  
-                  <CardContent className="flex-1 flex flex-col space-y-4">
-                    <p className="text-muted-foreground leading-relaxed text-sm">
-                      {cert.description}
-                    </p>
-                    
-                    <div className="space-y-2 flex-1">
-                      <h4 className="text-xs font-semibold text-foreground flex items-center gap-2">
-                        <Star className="w-3 h-3 text-primary" />
-                        Key Skills:
-                      </h4>
-                      <div className="flex flex-wrap gap-1">
-                        {cert.skills.map((skill, idx) => (
-                          <Badge
-                            key={idx}
-                            variant="secondary"
-                            className="text-xs bg-secondary/50 text-secondary-foreground border-border/50 px-2 py-0.5"
-                          >
-                            {skill}
-                          </Badge>
-                        ))}
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
-                </TiltCard>
-              </motion.div>
-            );
-          })}
-        </motion.div>
+              <div className="mt-auto pt-8">
+                <div className="flex items-center gap-3 mb-3">
+                  <span className="eyebrow text-muted-foreground shrink-0">Covers</span>
+                  <span className="rule flex-1" aria-hidden="true" />
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {credential.skills.map((skill) => (
+                    <span key={skill} className="chip">
+                      {skill}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            </motion.article>
+          );
+        })}
       </div>
-    </section>
-  );
-};
+    </div>
+  </section>
+);

@@ -1,6 +1,7 @@
 import { motion, useInView } from "framer-motion";
 import { useRef, useState } from "react";
-import { Cloud, ArrowLeftRight, ArrowRight } from "lucide-react";
+import { ArrowLeftRight, ArrowRight } from "lucide-react";
+import { SectionHeading } from "./SectionHeading";
 
 /**
  * Integration topology — the signature piece of this portfolio.
@@ -262,31 +263,22 @@ export const IntegrationFlowSection = () => {
       id="integrations"
       ref={sectionRef}
       aria-labelledby="integrations-heading"
-      className="relative py-20 px-4 overflow-hidden"
+      className="relative border-b border-border scroll-mt-20 overflow-hidden"
     >
-      <div className="max-w-6xl mx-auto">
-        {/* Header */}
-        <motion.div
-          className="text-center mb-14"
-          initial={{ opacity: 0, y: 16 }}
-          animate={isInView ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.5 }}
-        >
-          <p className="text-xs font-semibold tracking-[0.2em] uppercase text-primary mb-3">
-            Integration Architecture
-          </p>
-          <h2
-            id="integrations-heading"
-            className="text-3xl md:text-4xl font-bold text-foreground mb-4"
-          >
-            Systems I've wired with Salesforce
-          </h2>
-          <p className="text-base md:text-lg text-muted-foreground max-w-2xl mx-auto">
-            {SYSTEM_COUNT} production integrations across {CLIENT_COUNT} clients — REST
-            endpoints, middleware, and bi-directional syncs. Select a system to see
-            what it does.
-          </p>
-        </motion.div>
+      <div className="max-w-[1320px] mx-auto px-5 md:px-8 py-20 md:py-28">
+        <SectionHeading
+          index="05"
+          label="Systems"
+          id="integrations-heading"
+          meta={`${SYSTEM_COUNT} integrations · ${CLIENT_COUNT} clients`}
+          title={
+            <>
+              Everything I've <span className="text-primary">wired into Salesforce</span>
+            </>
+          }
+          lead={`${SYSTEM_COUNT} production integrations across ${CLIENT_COUNT} clients — REST endpoints, middleware and bi-directional syncs. Hover or tab through a node to see what it carries.`}
+          className="mb-10 md:mb-14"
+        />
 
         {/* ── Desktop: SVG topology ── */}
         <div className="hidden md:block">
@@ -372,32 +364,34 @@ export const IntegrationFlowSection = () => {
                 stroke="hsl(var(--primary))"
                 strokeWidth={2}
               />
+              {/* Dashed containment ring — reads as a boundary rather than a glow */}
               <circle
                 cx={HUB.x}
                 cy={HUB.y}
-                r={HUB.r + 9}
+                r={HUB.r + 12}
                 fill="none"
                 stroke="hsl(var(--primary))"
                 strokeWidth={1}
-                opacity={0.25}
+                strokeDasharray="2 6"
+                opacity={0.4}
               />
               <text
                 x={HUB.x}
-                y={HUB.y + 6}
+                y={HUB.y - 2}
                 textAnchor="middle"
                 className="fill-foreground"
-                style={{ fontSize: 17, fontWeight: 700 }}
+                style={{ fontSize: 18, fontWeight: 700, letterSpacing: "-0.02em" }}
               >
                 Salesforce
               </text>
               <text
                 x={HUB.x}
-                y={HUB.y + 27}
+                y={HUB.y + 20}
                 textAnchor="middle"
-                className="fill-muted-foreground"
-                style={{ fontSize: 12 }}
+                className="fill-muted-foreground font-mono"
+                style={{ fontSize: 9.5, letterSpacing: "0.14em" }}
               >
-                Apex · Flows · LWC
+                APEX · FLOWS · LWC
               </text>
             </motion.g>
 
@@ -452,73 +446,91 @@ export const IntegrationFlowSection = () => {
                     y={cy - NODE.h / 2}
                     width={NODE.w}
                     height={NODE.h}
-                    rx={10}
+                    rx={3}
                     fill="hsl(var(--card))"
                     stroke={isActive ? "hsl(var(--primary))" : "hsl(var(--border))"}
                     strokeWidth={isActive ? 2 : 1}
                   />
+                  {/* Active marker: a lime bar on the leading edge, so the
+                      selected tile is identifiable without a fill that would
+                      wash out its label */}
+                  {isActive && (
+                    <rect
+                      x={cx - NODE.w / 2}
+                      y={cy - NODE.h / 2}
+                      width={3}
+                      height={NODE.h}
+                      fill="hsl(var(--primary))"
+                    />
+                  )}
                   <text
                     x={cx}
-                    y={cy - 2}
+                    y={cy - 3}
                     textAnchor="middle"
                     className="fill-foreground"
-                    style={{ fontSize: 14, fontWeight: 600 }}
+                    style={{ fontSize: 14.5, fontWeight: 700, letterSpacing: "-0.01em" }}
                   >
                     {system.name}
                   </text>
                   <text
                     x={cx}
-                    y={cy + 15}
+                    y={cy + 14}
                     textAnchor="middle"
-                    className="fill-muted-foreground"
-                    style={{ fontSize: 11 }}
+                    className="fill-muted-foreground font-mono"
+                    style={{ fontSize: 9, letterSpacing: "0.12em" }}
                   >
-                    {system.protocol} · {system.client}
+                    {system.protocol.toUpperCase()} · {system.client.toUpperCase()}
                   </text>
                 </motion.g>
               );
             })}
           </svg>
 
-          {/* Detail readout — reserves its height so selecting a node doesn't shift the page */}
-          <div className="mt-6 min-h-[64px] flex items-center justify-center">
-            <motion.div
-              key={activeSystem?.name ?? "idle"}
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.2 }}
-              className="max-w-2xl text-center"
-            >
+          {/* Readout. Fixed height so selecting a node never shifts the page, and
+              a bordered strip rather than centred text — it reads as an
+              instrument panel below the diagram it describes. */}
+          <div className="panel mt-4 flex items-stretch min-h-[76px]">
+            <div className="flex items-center gap-2.5 px-5 py-4 border-r border-border w-[240px] shrink-0">
               {activeSystem ? (
                 <>
-                  <div className="flex items-center justify-center gap-2 mb-1">
-                    {activeSystem.direction === "both" ? (
-                      <ArrowLeftRight className="w-4 h-4 text-primary" aria-hidden="true" />
-                    ) : (
-                      <ArrowRight className="w-4 h-4 text-primary" aria-hidden="true" />
-                    )}
-                    <span className="font-semibold text-foreground">
+                  {activeSystem.direction === "both" ? (
+                    <ArrowLeftRight className="w-4 h-4 text-primary shrink-0" aria-hidden="true" />
+                  ) : (
+                    <ArrowRight className="w-4 h-4 text-primary shrink-0" aria-hidden="true" />
+                  )}
+                  <div className="min-w-0">
+                    <p className="font-bold text-foreground leading-tight truncate">
                       {activeSystem.name}
-                    </span>
-                    <span className="text-muted-foreground text-sm">
-                      · {activeSystem.direction === "both" ? "bi-directional" : "inbound"}
-                    </span>
+                    </p>
+                    <p className="eyebrow text-muted-foreground mt-0.5">
+                      {activeSystem.direction === "both" ? "Two-way" : "Inbound"}
+                    </p>
                   </div>
-                  <p className="text-sm text-muted-foreground">{activeSystem.detail}</p>
                 </>
               ) : (
-                <p className="text-sm text-muted-foreground">
-                  Hover or tab through a system to see how it connects.
-                </p>
+                <span className="eyebrow text-muted-foreground">No node selected</span>
               )}
+            </div>
+            <motion.div
+              key={activeSystem?.name ?? "idle"}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.2 }}
+              className="flex items-center px-5 py-4"
+            >
+              <p className="text-sm text-muted-foreground leading-relaxed">
+                {activeSystem
+                  ? activeSystem.detail
+                  : "Hover or tab through a system to see what it carries and which direction it flows."}
+              </p>
             </motion.div>
           </div>
 
           {/* Legend. The comets are the direction indicator, so the samples here
               use the same taper — head leading, trail behind — rather than an
               abstract icon that would need its own translation. */}
-          <div className="flex flex-wrap items-center justify-center gap-x-7 gap-y-2 text-xs text-muted-foreground">
-            <span className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center justify-end gap-x-7 gap-y-2 mt-4">
+            <span className="flex items-center gap-2 eyebrow text-muted-foreground">
               <svg width="44" height="6" viewBox="0 0 44 6" aria-hidden="true">
                 <g stroke="hsl(var(--primary))" strokeWidth={2} strokeLinecap="round">
                   <line x1="20" y1="3" x2="21" y2="3" />
@@ -529,7 +541,7 @@ export const IntegrationFlowSection = () => {
               </svg>
               One-way into Salesforce
             </span>
-            <span className="flex items-center gap-2">
+            <span className="flex items-center gap-2 eyebrow text-muted-foreground">
               <svg width="44" height="12" viewBox="0 0 44 12" aria-hidden="true">
                 <g stroke="hsl(var(--primary))" strokeWidth={2} strokeLinecap="round">
                   <line x1="20" y1="2" x2="21" y2="2" />
@@ -547,34 +559,34 @@ export const IntegrationFlowSection = () => {
           </div>
         </div>
 
-        {/* ── Mobile: card list instead of a shrunken diagram ── */}
-        <ul className="md:hidden space-y-3">
+        {/* ── Mobile: an indexed list, not a shrunken diagram ──
+            A 1120-unit-wide topology scaled to a 375px viewport is unreadable, so
+            it is replaced rather than resized. */}
+        <ul className="md:hidden border-t border-border">
           {SYSTEMS.map((system, i) => (
             <motion.li
               key={system.name}
-              className="p-4 rounded-xl bg-card/60 border border-border/40"
-              initial={{ opacity: 0, y: 12 }}
+              className="py-4 border-b border-border"
+              initial={{ opacity: 0, y: 10 }}
               animate={isInView ? { opacity: 1, y: 0 } : {}}
-              transition={{ duration: 0.35, delay: i * 0.05 }}
+              transition={{ duration: 0.35, delay: i * 0.04 }}
             >
-              <div className="flex items-center gap-2 mb-1">
+              <div className="flex items-center gap-3 mb-2">
+                <span className="font-mono text-[10px] text-primary tnum shrink-0">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <span className="font-bold text-foreground">{system.name}</span>
                 {system.direction === "both" ? (
-                  <ArrowLeftRight className="w-4 h-4 text-primary flex-shrink-0" aria-hidden="true" />
+                  <ArrowLeftRight className="w-3.5 h-3.5 text-primary shrink-0" aria-hidden="true" />
                 ) : (
-                  <ArrowRight className="w-4 h-4 text-primary flex-shrink-0" aria-hidden="true" />
+                  <ArrowRight className="w-3.5 h-3.5 text-primary shrink-0" aria-hidden="true" />
                 )}
-                <span className="font-semibold text-foreground">{system.name}</span>
-                <Cloud className="w-3.5 h-3.5 text-muted-foreground flex-shrink-0" aria-hidden="true" />
-                <span className="text-xs text-muted-foreground">Salesforce</span>
+                <span className="eyebrow text-muted-foreground">Salesforce</span>
               </div>
-              <p className="text-sm text-muted-foreground mb-2">{system.detail}</p>
-              <div className="flex gap-2">
-                <span className="px-2 py-0.5 rounded text-[11px] font-medium bg-secondary/60 text-muted-foreground border border-border/40">
-                  {system.protocol}
-                </span>
-                <span className="px-2 py-0.5 rounded text-[11px] font-medium bg-secondary/60 text-muted-foreground border border-border/40">
-                  {system.client}
-                </span>
+              <p className="text-sm text-muted-foreground mb-3 pl-7">{system.detail}</p>
+              <div className="flex gap-1.5 pl-7">
+                <span className="chip">{system.protocol}</span>
+                <span className="chip">{system.client}</span>
               </div>
             </motion.li>
           ))}

@@ -14,6 +14,18 @@
       content="Salesforce developer, Apex, LWC, Lightning Web Components, Aura, Visualforce, Flows, Sales Cloud, Experience Cloud, Salesforce integrations, REST API, Zeerik Raza"
     />
 
+    <!-- The app ships dark by default (ThemeProvider defaultTheme="dark",
+         enableSystem={false}), so the browser chrome is matched to the carbon
+         ground rather than to the OS preference. -->
+    <meta name="theme-color" content="#0e0f12" />
+
+    <!-- Both webfont hosts are hit on first paint by @import in index.css; the
+         preconnects overlap the TLS handshakes with the CSS request. -->
+    <link rel="preconnect" href="https://api.fontshare.com" crossorigin />
+    <link rel="preconnect" href="https://cdn.fontshare.com" crossorigin />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
     <!-- Favicon -->
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/favicon.svg" />
