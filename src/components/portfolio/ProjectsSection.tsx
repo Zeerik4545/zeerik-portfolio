@@ -1,10 +1,10 @@
 import { motion, useTransform, useMotionValue, useSpring, useReducedMotion } from "framer-motion";
 import { useInView } from "framer-motion";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { ExternalLink, ChevronLeft, ChevronRight, HeartPulse, ShieldCheck, Waves, Lightbulb, Cloud, Code, Workflow, Plug, Layers, Database, Zap, FileCode, Users, GitBranch, Boxes } from "lucide-react";
+import { ExternalLink, ChevronLeft, ChevronRight, HeartPulse, ShieldCheck, Waves, Lightbulb, Cloud, Code, Workflow, Plug, Layers, Database, Zap, FileCode, Users, GitBranch, Boxes, MousePointerClick, ClipboardList, Globe, Rocket } from "lucide-react";
 
 /* ── Image Gallery (for projects with screenshots) ── */
 const ImageGallery = ({ images, title }: { images: string[]; title: string }) => {
@@ -47,7 +47,7 @@ const TiltCard = ({ children, className = "" }: { children: React.ReactNode; cla
 
 /* ── Tech icon map ── */
 const getTechIcon = (tech: string) => {
-  const m: Record<string, any> = { "Apex": Code, "SOQL / SOSL": Database, "Triggers": Zap, "Batch Apex": Layers, "LWC": Boxes, "Aura": Boxes, "Visualforce": FileCode, "Flows": Workflow, "Sales Cloud": Cloud, "Experience Cloud": Users, "REST APIs": Plug, "SOAP APIs": Plug, "Platform Events": Zap, "HubSpot": Plug, "Zapier": Plug, "Formstack": Plug, "Shopify": Plug, "Gong": Plug, "Outreach": Plug, "Zendesk": Plug, "JIRA": GitBranch, "Nalpeiron": Plug, "Keygen": Plug };
+  const m: Record<string, any> = { "Apex": Code, "SOQL / SOSL": Database, "Triggers": Zap, "Batch Apex": Layers, "LWC": Boxes, "Aura": Boxes, "Visualforce": FileCode, "Flows": Workflow, "Sales Cloud": Cloud, "Experience Cloud": Users, "REST APIs": Plug, "SOAP APIs": Plug, "Platform Events": Zap, "HubSpot": Plug, "Zapier": Plug, "Formstack": Plug, "Shopify": Plug, "Gong": Plug, "Outreach": Plug, "Zendesk": Plug, "JIRA": GitBranch, "Nalpeiron": Plug, "Keygen": Plug, "GitLab CI/CD": GitBranch, "Salesforce CLI": Rocket, "Sandboxes": Layers, "Salesforce Sites": Globe, "LWR Site": Users };
   return m[tech] || Code;
 };
 
@@ -194,6 +194,59 @@ const ProjectCard = ({ project }: { project: Project }) => {
 export const ProjectsSection = () => {
   const ref = useRef(null);
   const isInView = useInView(ref, { once: true, amount: 0.1 });
+  const trackRef = useRef<HTMLDivElement>(null);
+  const reduceMotion = useReducedMotion();
+
+  // Auto-scroll state lives in refs so the rAF loop never re-renders the section.
+  const hoverRef = useRef(false);        // pointer over the track
+  const focusRef = useRef(false);        // keyboard focus inside the track
+  const holdUntilRef = useRef(0);        // timestamp: paused after touch / arrow click
+  const posRef = useRef(0);              // float scroll position (scrollLeft rounds)
+
+  const AUTO_SPEED = 40;                 // px per second
+  const GAP = 32;                        // matches gap-8
+
+  /* The list is rendered twice. Once the track has scrolled past the first copy
+     it jumps back by exactly one copy's width, which looks identical — so the
+     carousel loops forever without a visible reset. */
+  useEffect(() => {
+    if (reduceMotion) return;
+    let raf = 0;
+    let last = performance.now();
+    const tick = (now: number) => {
+      const track = trackRef.current;
+      const dt = Math.min((now - last) / 1000, 0.1);
+      last = now;
+      if (track) {
+        const half = track.scrollWidth / 2;
+        const paused = hoverRef.current || focusRef.current || now < holdUntilRef.current;
+        if (paused) {
+          posRef.current = track.scrollLeft;           // stay in sync with manual scrolling
+        } else {
+          if (Math.abs(track.scrollLeft - posRef.current) > 2) posRef.current = track.scrollLeft;
+          posRef.current += AUTO_SPEED * dt;
+          if (posRef.current >= half) posRef.current -= half;
+          track.scrollLeft = posRef.current;
+        }
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [reduceMotion]);
+
+  // Arrow buttons: move one card, pausing auto-scroll so it doesn't fight the smooth scroll.
+  const scrollByCard = (dir: 1 | -1) => {
+    const track = trackRef.current;
+    const card = track?.firstElementChild as HTMLElement | null;
+    if (!track || !card) return;
+    const step = card.offsetWidth + GAP;
+    const half = track.scrollWidth / 2;
+    if (dir === -1 && track.scrollLeft < step) track.scrollLeft += half;   // wrap backwards
+    if (dir === 1 && track.scrollLeft + step >= half * 2 - track.clientWidth) track.scrollLeft -= half;
+    holdUntilRef.current = performance.now() + 1500;
+    track.scrollBy({ left: dir * step, behavior: "smooth" });
+  };
 
   // ── All projects (unified, no categories) ──
   const projects: Project[] = [
@@ -273,6 +326,54 @@ export const ProjectsSection = () => {
       logoBg: "#dcff26",
       gradient: "bg-gradient-to-br from-violet-500 to-fuchsia-600",
     },
+    {
+      title: "Salesforce CI/CD Pipeline",
+      description: "Set up GitLab and a multi-stage deployment pipeline for a client's Salesforce org. Work moves from a feature branch to a merge request into dev, then is promoted through Dev, UAT and Staging sandboxes before it reaches Production.",
+      tech: ["GitLab CI/CD", "Salesforce CLI", "Sandboxes", "Apex"],
+      category: "DevOps / Confidential Client",
+      icon: GitBranch,
+      color: "text-orange-500",
+      features: ["Branching Strategy", "Merge Request Flow", "Dev → UAT → Staging → Prod", "Automated Deploys"],
+      highlights: [
+        "Set up the client's GitLab repository and branching strategy for Salesforce metadata",
+        "Built the CI/CD pipeline: a merge request into the dev branch deploys automatically to the Dev sandbox",
+        "Configured promotion through UAT and Staging sandboxes before release to Production",
+        "Gave the team a repeatable, version-controlled release process in place of manual change sets",
+      ],
+      gradient: "bg-gradient-to-br from-orange-500 to-amber-600",
+    },
+    {
+      title: "Email Click Tracking",
+      description: "Salesforce email click tracking built on a public Site, a Visualforce page and Apex. It logs every Contact's click by email template and redirects them to the right destination, giving the business a historical record of email engagement.",
+      tech: ["Salesforce Sites", "Visualforce", "Apex"],
+      category: "Marketing / Confidential Client",
+      icon: MousePointerClick,
+      color: "text-blue-500",
+      features: ["Per-Contact Click Logging", "Template-Level Tracking", "Smart Redirects", "Engagement History"],
+      highlights: [
+        "Exposed a Visualforce page through a public Salesforce Site to receive tracked links from outgoing emails",
+        "Wrote Apex to log each click against the Contact and the email template it came from",
+        "Redirected every click to the correct destination with no visible delay for the recipient",
+        "Gave the business a historical record of email engagement inside Salesforce",
+      ],
+      gradient: "bg-gradient-to-br from-blue-500 to-indigo-600",
+    },
+    {
+      title: "Customer Survey Platform",
+      description: "Custom customer survey solution built on an Experience Cloud LWR site, Lightning Web Components and Apex. Each Contact gets a secure personal survey link, sent automatically or from a Send Survey button, and their responses are saved back on the Contact record.",
+      tech: ["Experience Cloud", "LWR Site", "LWC", "Apex"],
+      category: "Experience Cloud / Confidential Client",
+      icon: ClipboardList,
+      color: "text-teal-500",
+      features: ["Secure Personal Links", "Send Survey Button", "Automated Sends", "Responses on Contact"],
+      highlights: [
+        "Built the survey experience on an Experience Cloud LWR site using Lightning Web Components",
+        "Generated a secure, personal survey link for each Contact",
+        "Supported both automatic sends and an on-demand Send Survey button",
+        "Saved responses back to the Contact record, giving the business full control over survey design and a complete feedback history",
+      ],
+      gradient: "bg-gradient-to-br from-teal-500 to-emerald-600",
+    },
   ];
 
   return (
@@ -307,30 +408,48 @@ export const ProjectsSection = () => {
         </motion.div>
       </div>
 
-      {/* ── Project grid ──
-          Previously an auto-scrolling marquee. With only four projects there was
-          nothing to marquee past, and the cards drifted out from under the reader
-          mid-sentence — hover-to-pause does nothing on touch devices. A grid keeps
-          every project on screen and reachable by keyboard and screen reader. */}
-      {/* max-w-4xl, not 7xl: with a 32px gap this lands each card at ~432px — the
-          width the card content was actually designed for. Wider and the copy
-          stretches into over-long measure. */}
-      <div className="max-w-4xl mx-auto px-4 relative z-10">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          {projects.map((project, i) => (
-            <motion.div
-              key={project.title}
-              initial={{ opacity: 0, scale: 0.94, y: 24 }}
-              animate={isInView ? { opacity: 1, scale: 1, y: 0 } : {}}
-              transition={{
-                duration: 0.45,
-                delay: 0.15 + i * 0.08,
-                ease: [0.34, 1.56, 0.64, 1], // back.out(1.4)
-              }}
-            >
-              <ProjectCard project={project} />
-            </motion.div>
-          ))}
+      {/* ── Project carousel ──
+          Auto-scrolls right to left in a seamless loop. Hovering (or focusing) the
+          cards pauses it; touching it pauses for a few seconds so a phone user can
+          read and swipe. Arrow buttons step one card at a time. Users who ask the
+          OS for reduced motion get a plain swipeable row with no auto-scroll. */}
+      <div className="max-w-7xl mx-auto px-4 relative z-10">
+        <div className="flex justify-end gap-2 mb-4">
+          <Button variant="outline" size="icon" aria-label="Previous projects" onClick={() => scrollByCard(-1)}>
+            <ChevronLeft className="w-4 h-4" />
+          </Button>
+          <Button variant="outline" size="icon" aria-label="Next projects" onClick={() => scrollByCard(1)}>
+            <ChevronRight className="w-4 h-4" />
+          </Button>
+        </div>
+        <div
+          ref={trackRef}
+          onMouseEnter={() => { hoverRef.current = true; }}
+          onMouseLeave={() => { hoverRef.current = false; }}
+          onFocus={() => { focusRef.current = true; }}
+          onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node)) focusRef.current = false; }}
+          onTouchStart={() => { holdUntilRef.current = Infinity; }}
+          onTouchEnd={() => { holdUntilRef.current = performance.now() + 4000; }}
+          className="flex gap-8 overflow-x-auto py-4 -mx-4 px-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        >
+          {[0, 1].map((copy) =>
+            projects.map((project, i) => (
+              <motion.div
+                key={`${project.title}-${copy}`}
+                aria-hidden={copy === 1 || undefined}
+                className="flex-shrink-0 w-[85vw] sm:w-[420px]"
+                initial={{ opacity: 0, scale: 0.94, y: 24 }}
+                animate={isInView ? { opacity: 1, scale: 1, y: 0 } : {}}
+                transition={{
+                  duration: 0.45,
+                  delay: 0.15 + i * 0.08,
+                  ease: [0.34, 1.56, 0.64, 1], // back.out(1.4)
+                }}
+              >
+                <ProjectCard project={project} />
+              </motion.div>
+            ))
+          )}
         </div>
       </div>
     </section>

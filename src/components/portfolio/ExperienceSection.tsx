@@ -9,6 +9,7 @@ import {
   Workflow,
   Code,
   Target,
+  Users,
   LucideIcon,
 } from "lucide-react";
 
@@ -267,6 +268,27 @@ export const ExperienceSection = () => {
 
   const experiences: Experience[] = [
     {
+      title: "Team Lead - Salesforce",
+      company: "Burnt Brains",
+      period: "Jul 2026 - Present",
+      location: "Lahore, Pakistan",
+      description:
+        "Leading the architecture, design and delivery of enterprise-scale Salesforce solutions, and mentoring the development team that builds them.",
+      achievements: [
+        "Directed end-to-end architecture using Platform Events, Flow Orchestration and Business Rules Engine (BRE)",
+        "Led and mentored developers, setting code review standards and best practices for Apex, LWC and system architecture",
+        "Drove complex third-party integrations, including data synchronization pipelines with Snowflake",
+        "Built email click tracking on a public Site with Visualforce and Apex, logging every Contact's click by email template",
+        "Built a customer survey solution on an Experience Cloud LWR site with LWC and Apex, saving responses to the Contact",
+        "Partnered with stakeholders to turn complex requirements into scalable technical blueprints delivered on time",
+        "Reduced technical debt and improved platform performance, security and user adoption",
+      ],
+      icon: Users,
+      color: "text-orange-500",
+      bgGradient: "#f59e0b, #ea580c",
+      category: "Technical Leadership",
+    },
+    {
       title: "Senior Salesforce Developer",
       company: "Burnt Brains",
       period: "Oct 2022 - Present",
@@ -289,16 +311,17 @@ export const ExperienceSection = () => {
     {
       title: "Salesforce Developer",
       company: "Sintov",
-      period: "Sep 2021 - Nov 2022",
+      period: "Sep 2021 - Sep 2022",
       location: "Lahore, Pakistan",
       description:
         "Designed and implemented custom Experience Cloud and Sales Cloud solutions, focusing on user experience, automation, integrations and backend process optimization.",
       achievements: [
-        "Managed both administrative and development tasks to meet client needs",
-        "Enhanced automation with triggers, batch classes, flows, email templates and workflow rules",
-        "Improved efficiency by migrating Process Builders to Flows",
-        "Integrated Salesforce with HubSpot and Calendly for seamless data flow",
-        "Designed a Visualforce page with dynamic filters for public account data display",
+        "Managed both administrative and development tasks, addressing daily client requirements",
+        "Developed and optimized triggers, batch classes, flows, email templates and workflow rules",
+        "Migrated Process Builders to Flows, improving efficiency and scalability",
+        "Integrated Salesforce with HubSpot, Propensity, Calendly and Bombora",
+        "Built a Visualforce page with dynamic filters and search to display account data on a public website",
+        "Configured page layouts and client communication through email alerts and automated workflows",
       ],
       icon: Code,
       color: "text-violet-600",
