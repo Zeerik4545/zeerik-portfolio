@@ -23,6 +23,8 @@ interface Experience {
   icon: LucideIcon;
   color: string;
   bgGradient: string;
+  logo?: string;          // company logo shown in place of the icon
+  logoBg?: string;        // tile colour behind the logo (default white)
   category: string;
 }
 
@@ -195,16 +197,25 @@ const StackingExperienceCard = ({
           <div className="relative z-10 p-6 md:p-8">
             {/* Header row */}
             <div className="flex flex-col md:flex-row md:items-start gap-4 mb-5">
-              {/* Icon */}
-              <div
-                className={`p-2.5 rounded-xl border ${experience.color} shrink-0 transition-transform duration-300 group-hover:scale-110`}
-                style={{
-                  background: `linear-gradient(135deg, ${experience.bgGradient.split(",")[0].replace("linear-gradient(135deg, ", "")}08, ${experience.bgGradient.split(",")[0].replace("linear-gradient(135deg, ", "")}15)`,
-                  borderColor: `${experience.bgGradient.split(",")[0].replace("linear-gradient(135deg, ", "")}25`,
-                }}
-              >
-                <IconComponent className="w-5 h-5" />
-              </div>
+              {/* Company logo (white tile, like LinkedIn), falling back to the icon */}
+              {experience.logo ? (
+                <div
+                  className="w-12 h-12 rounded-xl border border-border/50 shrink-0 p-1.5 flex items-center justify-center overflow-hidden transition-transform duration-300 group-hover:scale-110"
+                  style={{ backgroundColor: experience.logoBg ?? "#ffffff" }}
+                >
+                  <img src={experience.logo} alt={`${experience.company} logo`} className="w-full h-full object-contain" />
+                </div>
+              ) : (
+                <div
+                  className={`p-2.5 rounded-xl border ${experience.color} shrink-0 transition-transform duration-300 group-hover:scale-110`}
+                  style={{
+                    background: `linear-gradient(135deg, ${experience.bgGradient.split(",")[0].replace("linear-gradient(135deg, ", "")}08, ${experience.bgGradient.split(",")[0].replace("linear-gradient(135deg, ", "")}15)`,
+                    borderColor: `${experience.bgGradient.split(",")[0].replace("linear-gradient(135deg, ", "")}25`,
+                  }}
+                >
+                  <IconComponent className="w-5 h-5" />
+                </div>
+              )}
               {/* Title block */}
               <div className="flex-1 min-w-0">
                 <h3 className="text-lg md:text-xl font-bold text-foreground group-hover:text-primary transition-colors duration-300 mb-1 tracking-tight">
@@ -270,6 +281,8 @@ export const ExperienceSection = () => {
     {
       title: "Team Lead - Salesforce",
       company: "Burnt Brains",
+      logo: "/experience/burnt-brains.webp",
+      logoBg: "#000000",
       period: "Jul 2026 - Present",
       location: "Lahore, Pakistan",
       description:
@@ -291,6 +304,8 @@ export const ExperienceSection = () => {
     {
       title: "Senior Salesforce Developer",
       company: "Burnt Brains",
+      logo: "/experience/burnt-brains.webp",
+      logoBg: "#000000",
       period: "Oct 2022 - Jun 2026",
       location: "Lahore, Pakistan",
       description:
@@ -311,6 +326,7 @@ export const ExperienceSection = () => {
     {
       title: "Salesforce Developer",
       company: "Sintov",
+      logo: "/experience/sintov.svg",
       period: "Sep 2021 - Sep 2022",
       location: "Lahore, Pakistan",
       description:
