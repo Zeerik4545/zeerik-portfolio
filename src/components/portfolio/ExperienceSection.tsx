@@ -291,7 +291,7 @@ export const ExperienceSection = () => {
     {
       title: "Senior Salesforce Developer",
       company: "Burnt Brains",
-      period: "Oct 2022 - Present",
+      period: "Oct 2022 - Jun 2026",
       location: "Lahore, Pakistan",
       description:
         "Delivering custom Salesforce solutions across Experience Cloud and Sales Cloud — from applicant portals and document management to complex third-party integrations and automation.",
