@@ -4,6 +4,7 @@ import { ImpactSection } from "@/components/portfolio/ImpactSection";
 import { AboutSection } from "@/components/portfolio/AboutSection";
 import { SkillsSection } from "@/components/portfolio/SkillsSection";
 import { ProjectsSection } from "@/components/portfolio/ProjectsSection";
+import { GitLabPipelineSection } from "@/components/portfolio/pipeline/GitLabPipelineSection";
 import { IntegrationFlowSection } from "@/components/portfolio/IntegrationFlowSection";
 import { ExperienceSection } from "@/components/portfolio/ExperienceSection";
 import { CertificatesSection } from "@/components/portfolio/CertificatesSection";
@@ -54,6 +55,11 @@ const Index = () => {
       <RevealAnimation>
         <ProjectsSection />
       </RevealAnimation>
+
+      <SectionSeparatorEnhanced />
+
+      {/* CI/CD release pipeline, expanding on the project card above */}
+      <GitLabPipelineSection />
 
       <SectionSeparatorEnhanced />
 

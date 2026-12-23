@@ -338,7 +338,7 @@ export const ProjectsSection = () => {
         "Set up the client's GitLab repository and branching strategy for Salesforce metadata",
         "Built the CI/CD pipeline: a merge request into the dev branch deploys automatically to the Dev sandbox",
         "Configured promotion through UAT and Staging sandboxes before release to Production",
-        "Gave the team a repeatable, version-controlled release process in place of manual change sets",
+        "Gave the team a repeatable, version-controlled release process across all environments",
       ],
       gradient: "bg-gradient-to-br from-orange-500 to-amber-600",
     },
